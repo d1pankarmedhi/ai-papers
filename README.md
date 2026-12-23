@@ -4,7 +4,7 @@
 
 <p>A curated collection of AI research papers worth reading, with a one-line takeaway and key figures for each.</p>
 
-[![Papers](https://img.shields.io/badge/papers-40-2f6feb?style=flat)](#contents)
+[![Papers](https://img.shields.io/badge/papers-41-2f6feb?style=flat)](#contents)
 [![arXiv](https://img.shields.io/badge/source-arXiv-B31B1B?logo=arxiv&logoColor=white)](https://arxiv.org)
 [![Stars](https://img.shields.io/github/stars/d1pankarmedhi/ai-papers?style=flat&logo=github&label=stars)](https://github.com/d1pankarmedhi/ai-papers/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/d1pankarmedhi/ai-papers?style=flat)](https://github.com/d1pankarmedhi/ai-papers/commits/main)
@@ -422,6 +422,12 @@
 
   > Adds multiple decoding heads to a frozen LLM to draft candidate continuations
   > in parallel, speeding up generation via speculative decoding.
+
+- Li, Yuhui, et al. "**EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty.**" arXiv:2401.15077 (2024). [Paper](https://arxiv.org/abs/2401.15077)
+
+  > Runs speculative sampling at the feature (second-to-top-layer) level rather
+  > than the token level, using a lightweight autoregressive head to draft and
+  > reporting 2.7-3.5x latency speedup on LLaMA2-Chat 70B.
 
 - Agrawal, Amey, et al. "**Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve.**" arXiv:2403.02310 (2024). [Paper](https://arxiv.org/abs/2403.02310)
 
