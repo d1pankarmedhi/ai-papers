@@ -4,7 +4,7 @@
 
 <p>A curated collection of AI research papers worth reading, with a one-line takeaway and key figures for each.</p>
 
-[![Papers](https://img.shields.io/badge/papers-41-2f6feb?style=flat)](#contents)
+[![Papers](https://img.shields.io/badge/papers-53-2f6feb?style=flat)](#contents)
 [![arXiv](https://img.shields.io/badge/source-arXiv-B31B1B?logo=arxiv&logoColor=white)](https://arxiv.org)
 [![Stars](https://img.shields.io/github/stars/d1pankarmedhi/ai-papers?style=flat&logo=github&label=stars)](https://github.com/d1pankarmedhi/ai-papers/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/d1pankarmedhi/ai-papers?style=flat)](https://github.com/d1pankarmedhi/ai-papers/commits/main)
@@ -381,32 +381,95 @@
 
   </details>
 
+- Shah, Jay, et al. "**FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision.**" arXiv:2407.08608 (2024). [Paper](https://arxiv.org/abs/2407.08608)
+
+  > Attention kernel for Hopper GPUs that overlaps matmul and softmax via
+  > asynchronous execution (TMA, WGMMA) and FP8, reaching higher GPU utilization.
+
 ## Inference Engines
+
+Serving systems and the techniques that make LLM inference fast. Jump to an engine, or read the survey at the end of this section first.
+
+| Engine | Reference |
+| --- | --- |
+| **vLLM** | [PagedAttention (SOSP'23)](https://arxiv.org/abs/2309.06180) · [repo](https://github.com/vllm-project/vllm) |
+| **SGLang** | [SGLang (NeurIPS'24)](https://arxiv.org/abs/2312.07104) · [repo](https://github.com/sgl-project/sglang) |
+| **TensorRT-LLM** | No paper — [docs](https://nvidia.github.io/TensorRT-LLM/) · [NVIDIA blog](https://developer.nvidia.com/blog/nvidia-tensorrt-llm-supercharges-large-language-model-inference-on-nvidia-h100-gpus/) · [repo](https://github.com/NVIDIA/TensorRT-LLM) |
+| **TGI** | No paper — [repo](https://github.com/huggingface/text-generation-inference) |
+| **LMDeploy** | No paper — [repo](https://github.com/InternLM/lmdeploy) |
+| **llama.cpp** | No paper — [repo](https://github.com/ggml-org/llama.cpp) |
+| **FlashInfer** | [FlashInfer (2025)](https://arxiv.org/abs/2501.01005) · [repo](https://github.com/flashinfer-ai/flashinfer) |
+| **Orca** | [Orca (OSDI'22)](https://www.usenix.org/system/files/osdi22-yu.pdf) |
 
 - Yu, Gyeong-In, et al. "**Orca: A Distributed Serving System for Transformer-Based Generative Models.**" OSDI, 2022. [Paper](https://www.usenix.org/system/files/osdi22-yu.pdf)
 
   > Introduces iteration-level scheduling (continuous batching) and selective
   > batching, so requests can enter and leave the batch, raising GPU utilization.
 
+- Frantar, Elias, et al. "**GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers.**" arXiv:2210.17323 (2022). [Paper](https://arxiv.org/abs/2210.17323)
+
+  > One-shot post-training quantization that rounds weights column-by-column using
+  > second-order information, compressing GPT models to 3-4 bits with little accuracy loss.
+
 - Pope, Reiner, et al. "**Efficiently Scaling Transformer Inference.**" arXiv:2211.05102 (2022). [Paper](https://arxiv.org/abs/2211.05102)
 
   > Studies how to partition large transformer inference across accelerators,
   > analyzing the tradeoff between latency and throughput for decoding and long-context workloads.
 
+- Xiao, Guangxuan, et al. "**SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models.**" arXiv:2211.10438 (2022). [Paper](https://arxiv.org/abs/2211.10438)
+
+  > Post-training quantization that migrates activation outliers into weights,
+  > enabling accurate INT8 (W8A8) inference for LLMs.
+
+- Leviathan, Yaniv, et al. "**Fast Inference from Transformers via Speculative Decoding.**" arXiv:2211.17192 (2022). [Paper](https://arxiv.org/abs/2211.17192)
+
+  > Introduces speculative decoding: a small draft model proposes tokens that the
+  > large model verifies in parallel, giving exact sampling with 2-3x speedup.
+
+- Chen, Charlie, et al. "**Accelerating Large Language Model Decoding with Speculative Sampling.**" arXiv:2302.01318 (2023). [Paper](https://arxiv.org/abs/2302.01318)
+
+  > A contemporaneous speculative sampling method that drafts and verifies tokens
+  > in parallel, speeding up decoding without changing the output distribution.
+
+- Li, Zhuohan, et al. "**AlpaServe: Statistical Multiplexing with Model Parallelism for Deep Learning Serving.**" arXiv:2302.11665 (2023). [Paper](https://arxiv.org/abs/2302.11665)
+
+  > Combines intra-operator model parallelism with statistical multiplexing across
+  > many models to meet latency SLOs without over-provisioning GPUs.
+
+- Sheng, Ying, et al. "**FlexGen: High-Throughput Generative Inference of Large Language Models with a Single GPU.**" arXiv:2303.06865 (2023). [Paper](https://arxiv.org/abs/2303.06865)
+
+  > High-throughput inference on a single GPU by offloading weights and KV cache
+  > to CPU/disk, with a linear-programming scheduler choosing I/O patterns.
+
+- Lin, Ji, et al. "**AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration.**" arXiv:2306.00978 (2023). [Paper](https://arxiv.org/abs/2306.00978)
+
+  > Protects the ~1% of salient weights by scaling them from activation magnitudes,
+  > giving 4-bit weight-only quantization with low serving latency.
+
 - Kwon, Woosuk, et al. "**Efficient Memory Management for Large Language Model Serving with PagedAttention.**" SOSP, 2023. [Paper](https://arxiv.org/abs/2309.06180)
 
-  > Introduces PagedAttention, which stores the KV cache in non-contiguous pages
-  > like virtual memory, reducing memory waste and powering vLLM.
+  > **vLLM** — introduces PagedAttention, which stores the KV cache in non-contiguous
+  > pages like virtual memory, reducing memory waste and boosting serving throughput.
 
 - Chen, Lequn, et al. "**Punica: Multi-Tenant LoRA Serving.**" arXiv:2310.18547 (2023). [Paper](https://arxiv.org/abs/2310.18547)
 
   > Presents multi-tenant LoRA serving with the SGMV kernel, batching requests
   > from many different adapters into a single GPU kernel.
 
+- Alizadeh, Keivan, et al. "**LLM in a flash: Efficient Large Language Model Inference with Limited Memory.**" arXiv:2312.11514 (2023). [Paper](https://arxiv.org/abs/2312.11514)
+
+  > Runs LLMs on memory-constrained devices by keeping weights on flash storage
+  > and streaming only the neurons needed for the current token.
+
 - Zheng, Lianmin, et al. "**SGLang: Efficient Execution of Structured Language Model Programs.**" NeurIPS, 2024. [Paper](https://arxiv.org/abs/2312.07104)
 
-  > Presents SGLang, a frontend language plus runtime with RadixAttention for
-  > KV-cache reuse across calls and compressed finite-state machines for constrained decoding.
+  > **SGLang** — a frontend language plus runtime with RadixAttention for KV-cache
+  > reuse across calls and compressed finite-state machines for constrained decoding.
+
+- Song, Yixin, et al. "**PowerInfer: Fast Large Language Model Serving with a Consumer-grade GPU.**" arXiv:2312.12456 (2023). [Paper](https://arxiv.org/abs/2312.12456)
+
+  > Serves LLMs on a consumer GPU by exploiting activation sparsity: hot neurons
+  > stay on the GPU while cold ones are computed on the CPU.
 
 - Holmes, Connor, et al. "**DeepSpeed-FastGen: High-throughput Text Generation for LLMs via MII and DeepSpeed-Inference.**" arXiv:2401.08671 (2024). [Paper](https://arxiv.org/abs/2401.08671)
 
@@ -434,6 +497,11 @@
   > Proposes chunked prefill with stall-free batching, splitting long prompts so
   > prefill does not block decode steps, improving the throughput-latency tradeoff.
 
+- Prabhu, Ramya, et al. "**vAttention: Dynamic Memory Management for Serving LLMs without PagedAttention.**" arXiv:2405.04437 (2024). [Paper](https://arxiv.org/abs/2405.04437)
+
+  > Manages the KV cache in contiguous virtual memory instead of pages, keeping
+  > dynamic allocation while letting attention kernels stay simple and fast.
+
 - Sun, Biao, et al. "**Llumnix: Dynamic Scheduling for Large Language Model Serving.**" OSDI, 2024. [Paper](https://arxiv.org/abs/2406.03243)
 
   > Adds a dynamic scheduling layer that migrates requests across serving
@@ -451,8 +519,13 @@
 
 - Ye, Zihao, et al. "**FlashInfer: Efficient and Customizable Attention Engine for LLM Inference Serving.**" arXiv:2501.01005 (2025). [Paper](https://arxiv.org/abs/2501.01005)
 
-  > Presents FlashInfer, a library of composable, customizable attention kernels
+  > **FlashInfer** — a library of composable, customizable attention kernels
   > for serving workloads such as paged, speculative and prefix-shared decoding.
+
+- Park, Sihyeong, et al. "**A Survey on Inference Engines for Large Language Models: Perspectives on Optimization and Efficiency.**" arXiv:2505.01658 (2025). [Paper](https://arxiv.org/abs/2505.01658)
+
+  > Surveys LLM inference engines such as vLLM, TensorRT-LLM, SGLang, TGI and
+  > LMDeploy, comparing their optimization and efficiency techniques. Good starting point.
 
 ## AI&ML Engineering
 
