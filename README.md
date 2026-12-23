@@ -4,7 +4,7 @@
 
 <p>A curated collection of AI research papers worth reading, with a one-line takeaway and key figures for each.</p>
 
-[![Papers](https://img.shields.io/badge/papers-27-2f6feb?style=flat)](#contents)
+[![Papers](https://img.shields.io/badge/papers-40-2f6feb?style=flat)](#contents)
 [![arXiv](https://img.shields.io/badge/source-arXiv-B31B1B?logo=arxiv&logoColor=white)](https://arxiv.org)
 [![Stars](https://img.shields.io/github/stars/d1pankarmedhi/ai-papers?style=flat&logo=github&label=stars)](https://github.com/d1pankarmedhi/ai-papers/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/d1pankarmedhi/ai-papers?style=flat)](https://github.com/d1pankarmedhi/ai-papers/commits/main)
@@ -31,6 +31,7 @@
 - [Optimization](#optimization)
   - [Prompt Engineering](#prompt-engineering)
   - [Flash Attention](#flash-attention)
+- [Inference Engines](#inference-engines)
 - [AI&ML Engineering](#aiml-engineering)
 - [Contributing](#contributing)
 
@@ -379,6 +380,73 @@
   </table>
 
   </details>
+
+## Inference Engines
+
+- Yu, Gyeong-In, et al. "**Orca: A Distributed Serving System for Transformer-Based Generative Models.**" OSDI, 2022. [Paper](https://www.usenix.org/system/files/osdi22-yu.pdf)
+
+  > Introduces iteration-level scheduling (continuous batching) and selective
+  > batching, so requests can enter and leave the batch, raising GPU utilization.
+
+- Pope, Reiner, et al. "**Efficiently Scaling Transformer Inference.**" arXiv:2211.05102 (2022). [Paper](https://arxiv.org/abs/2211.05102)
+
+  > Studies how to partition large transformer inference across accelerators,
+  > analyzing the tradeoff between latency and throughput for decoding and long-context workloads.
+
+- Kwon, Woosuk, et al. "**Efficient Memory Management for Large Language Model Serving with PagedAttention.**" SOSP, 2023. [Paper](https://arxiv.org/abs/2309.06180)
+
+  > Introduces PagedAttention, which stores the KV cache in non-contiguous pages
+  > like virtual memory, reducing memory waste and powering vLLM.
+
+- Chen, Lequn, et al. "**Punica: Multi-Tenant LoRA Serving.**" arXiv:2310.18547 (2023). [Paper](https://arxiv.org/abs/2310.18547)
+
+  > Presents multi-tenant LoRA serving with the SGMV kernel, batching requests
+  > from many different adapters into a single GPU kernel.
+
+- Zheng, Lianmin, et al. "**SGLang: Efficient Execution of Structured Language Model Programs.**" NeurIPS, 2024. [Paper](https://arxiv.org/abs/2312.07104)
+
+  > Presents SGLang, a frontend language plus runtime with RadixAttention for
+  > KV-cache reuse across calls and compressed finite-state machines for constrained decoding.
+
+- Holmes, Connor, et al. "**DeepSpeed-FastGen: High-throughput Text Generation for LLMs via MII and DeepSpeed-Inference.**" arXiv:2401.08671 (2024). [Paper](https://arxiv.org/abs/2401.08671)
+
+  > Introduces Dynamic SplitFuse, combining prompt chunking with continuous
+  > batching to balance latency and throughput.
+
+- Zhong, Yinmin, et al. "**DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving.**" OSDI, 2024. [Paper](https://arxiv.org/abs/2401.09670)
+
+  > Runs prefill and decoding on separate GPU pools so each phase can be tuned
+  > independently, improving goodput under latency SLOs.
+
+- Cai, Tianle, et al. "**Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads.**" arXiv:2401.10774 (2024). [Paper](https://arxiv.org/abs/2401.10774)
+
+  > Adds multiple decoding heads to a frozen LLM to draft candidate continuations
+  > in parallel, speeding up generation via speculative decoding.
+
+- Agrawal, Amey, et al. "**Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve.**" arXiv:2403.02310 (2024). [Paper](https://arxiv.org/abs/2403.02310)
+
+  > Proposes chunked prefill with stall-free batching, splitting long prompts so
+  > prefill does not block decode steps, improving the throughput-latency tradeoff.
+
+- Sun, Biao, et al. "**Llumnix: Dynamic Scheduling for Large Language Model Serving.**" OSDI, 2024. [Paper](https://arxiv.org/abs/2406.03243)
+
+  > Adds a dynamic scheduling layer that migrates requests across serving
+  > instances to absorb load imbalance and cut scheduling overhead.
+
+- Li, Yuhui, et al. "**EAGLE-2: Faster Inference of Language Models with Dynamic Draft Trees.**" arXiv:2406.16858 (2024). [Paper](https://arxiv.org/abs/2406.16858)
+
+  > Improves speculative decoding with context-aware dynamic draft trees,
+  > raising draft acceptance and end-to-end speedup over static schemes.
+
+- Qin, Ruoyu, et al. "**Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving.**" arXiv:2407.00079 (2024). [Paper](https://arxiv.org/abs/2407.00079)
+
+  > A KV-cache-centric disaggregated architecture that separates prefill and decode
+  > clusters and pools KV cache across storage tiers to maximize cache reuse.
+
+- Ye, Zihao, et al. "**FlashInfer: Efficient and Customizable Attention Engine for LLM Inference Serving.**" arXiv:2501.01005 (2025). [Paper](https://arxiv.org/abs/2501.01005)
+
+  > Presents FlashInfer, a library of composable, customizable attention kernels
+  > for serving workloads such as paged, speculative and prefix-shared decoding.
 
 ## AI&ML Engineering
 
