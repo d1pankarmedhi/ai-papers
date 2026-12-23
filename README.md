@@ -1,11 +1,20 @@
 
 <div align="center">
 <h1>AI Papers</h1>
-<p>A collection of awesome AI papers.</p>
+
+<p>A curated collection of AI research papers worth reading, with a one-line takeaway and key figures for each.</p>
+
+[![Papers](https://img.shields.io/badge/papers-27-2f6feb?style=flat)](#contents)
+[![arXiv](https://img.shields.io/badge/source-arXiv-B31B1B?logo=arxiv&logoColor=white)](https://arxiv.org)
+[![Stars](https://img.shields.io/github/stars/d1pankarmedhi/ai-papers?style=flat&logo=github&label=stars)](https://github.com/d1pankarmedhi/ai-papers/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/d1pankarmedhi/ai-papers?style=flat)](https://github.com/d1pankarmedhi/ai-papers/commits/main)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat)](#contributing)
+
 </div>
 
-## Table of Contents
-- [Data & Evaluation](#data-and-evaluation)
+## Contents
+
+- [Data and Evaluation](#data-and-evaluation)
 - [LLM](#llm)
   - [Embedding](#embedding)
   - [Reinforcement Learning](#reinforcement-learning)
@@ -23,308 +32,405 @@
   - [Prompt Engineering](#prompt-engineering)
   - [Flash Attention](#flash-attention)
 - [AI&ML Engineering](#aiml-engineering)
+- [Contributing](#contributing)
 
 ## Data and Evaluation
 
-- Shanmugam, Divya, et al. "Evaluating multiple models using labeled and unlabeled data." arXiv preprint arXiv:2501.11866 (2025). [paper](https://arxiv.org/pdf/2501.11866)
-  ```
-  This paper introduces Semi-Supervised Model Evaluation (SSME), evaluating ML classifiers
-  using labelled and unlabeled data, reducing estimation error by over 5.1x. 
-  ```
+- Shanmugam, Divya, et al. "**Evaluating multiple models using labeled and unlabeled data.**" arXiv:2501.11866 (2025). [Paper](https://arxiv.org/abs/2501.11866)
+
+  > Introduces Semi-Supervised Model Evaluation (SSME), which evaluates ML classifiers
+  > using both labeled and unlabeled data, reducing estimation error by over 5.1x.
+
+  <details>
+  <summary>Figures</summary>
+
   <table>
     <tbody>
       <tr>
-        <td> <img width="700" alt="image" src="https://github.com/user-attachments/assets/c7f58f68-5e56-4851-8ecd-fcd0ae8aad58" /></td>
+        <td> <img width="700" alt="SSME evaluation overview" src="https://github.com/user-attachments/assets/c7f58f68-5e56-4851-8ecd-fcd0ae8aad58" /></td>
       </tr>
     </tbody>
   </table>
 
-- Liu, Yang, et al. "**Datasets for large language models: A comprehensive survey.**" arXiv preprint arXiv:2402.18041 (2024). [paper](https://arxiv.org/pdf/2402.18041)
-  ```
-  Discusses different datasets for training LLMs
-  ```
+  </details>
+
+- Liu, Yang, et al. "**Datasets for large language models: A comprehensive survey.**" arXiv:2402.18041 (2024). [Paper](https://arxiv.org/abs/2402.18041)
+
+  > Surveys the different datasets used for training large language models.
 
 ## LLM
 
 ### Embedding
 
-- Su, Jianlin, et al. "**Roformer: Enhanced transformer with rotary position embedding**." Neurocomputing 568 (2024): 127063. [paper](https://arxiv.org/pdf/2104.09864)
-  ```
-  It introduces Rotary Positional Embedding or RoPE, for leveraging positional
-  information in Transformer-based Language models.
-  ```
+- Su, Jianlin, et al. "**RoFormer: Enhanced transformer with rotary position embedding.**" Neurocomputing 568 (2024): 127063. [Paper](https://arxiv.org/abs/2104.09864)
+
+  > Introduces Rotary Positional Embedding (RoPE) for encoding positional
+  > information in Transformer-based language models.
+
+  <details>
+  <summary>Figures</summary>
 
   <table>
     <tbody>
       <tr>
-        <td> <img width="500" alt="image" src="https://github.com/user-attachments/assets/907ec402-0f69-460a-8a29-09c8524cdd64" /></td>
-        <td> <img width="450" alt="image" src="https://github.com/user-attachments/assets/1683b5c8-0f8f-4f1d-823e-2c794593a773" /></td>
+        <td> <img width="500" alt="RoPE architecture" src="https://github.com/user-attachments/assets/907ec402-0f69-460a-8a29-09c8524cdd64" /></td>
+        <td> <img width="450" alt="RoPE rotation matrix" src="https://github.com/user-attachments/assets/1683b5c8-0f8f-4f1d-823e-2c794593a773" /></td>
       </tr>
     </tbody>
   </table>
-  
+
+  </details>
+
 ### Reinforcement Learning
 
-- Khatri, Devvrit, et al. "The Art of Scaling Reinforcement Learning Compute for LLMs." arXiv, 15 Oct. 2025, arXiv.org/abs/2510.13786. [paper](https://arxiv.org/pdf/2510.13786)
-  ```
-  This paper introduces ScaleRL, framework for analysis and scaling RL for LLMs.
-  Authors used 400,000 GPUs to study how various design impact RL scaling.
-  ```
+- Khatri, Devvrit, et al. "**The Art of Scaling Reinforcement Learning Compute for LLMs.**" arXiv:2510.13786 (2025). [Paper](https://arxiv.org/abs/2510.13786)
 
+  > Introduces ScaleRL, a framework for analyzing and scaling RL compute for LLMs,
+  > studying design choices across a large-scale training run.
 
 ### Security
 
-- Souly, Alexandra, et al. "**Poisoning Attacks on LLMs Require a Near-constant Number of Poison Samples**." arXiv preprint arXiv:2510.07192 (2025). [paper](https://arxiv.org/pdf/2510.07192) [blog](https://www.anthropic.com/research/small-samples-poison)
-  ```
-  This paper discusses LLM poisoning with just 250 documents, regardless of model
-  size (600M to 13B).
-  ```
-  <table>
-    <tbody>
-      <tr>
-        <td> <img width="500" alt="image" src="https://github.com/user-attachments/assets/618a8272-d4de-4aa0-88a8-3be790c92e52" /></td>
-        <td> <img width="500" alt="image" src="https://github.com/user-attachments/assets/721b059f-6409-46aa-9182-44d700695523" /></td>
-      </tr>
-    </tbody>
-  </table>
+- Souly, Alexandra, et al. "**Poisoning Attacks on LLMs Require a Near-constant Number of Poison Samples.**" arXiv:2510.07192 (2025). [Paper](https://arxiv.org/abs/2510.07192) · [Blog](https://www.anthropic.com/research/small-samples-poison)
 
-### Recursion 
-- Jolicoeur-Martineau, Alexia. "**Less is More: Recursive Reasoning with Tiny Networks.**" arXiv preprint arXiv:2510.04871 (2025). [paper](https://arxiv.org/pdf/2510.04871v1)
-  ```
-  Introduces TRM, a Tiny Recursion Model (7M), uses a recursion reasoning approach,
-  achieving a higher generalisation score than HRML.
-  ```
+  > Shows LLMs can be poisoned with a near-constant ~250 documents, regardless of
+  > model size (600M to 13B).
+
+  <details>
+  <summary>Figures</summary>
 
   <table>
     <tbody>
       <tr>
-        <td> <img width="100" alt="image" src="https://github.com/user-attachments/assets/81e8688a-9762-4d0f-b0d2-7e8b433fecba" /></td>
-        <td> <img width="300" alt="image" src="https://github.com/user-attachments/assets/b3962712-e3ec-4828-a748-f9dfe0dfb45a" /></td>
-        <td> <img width="250" alt="image" src="https://github.com/user-attachments/assets/835959ae-2be8-44b6-84cd-ff67bcf64877" /></td>
+        <td> <img width="500" alt="Poisoning attack results" src="https://github.com/user-attachments/assets/618a8272-d4de-4aa0-88a8-3be790c92e52" /></td>
+        <td> <img width="500" alt="Poison sample scaling" src="https://github.com/user-attachments/assets/721b059f-6409-46aa-9182-44d700695523" /></td>
       </tr>
     </tbody>
   </table>
 
+  </details>
 
-### Diffusion Transformer 
-- Nie, Shen, et al. "**Large language diffusion models.**" arXiv preprint arXiv:2502.09992 (2025). [paper](https://arxiv.org/pdf/2502.09992)
-  ```
-  This paper discusses LLaDA, a diffusion model trained for language modelling,
-  competing with auto-regressive language models.
-  ```
+### Recursion
+
+- Jolicoeur-Martineau, Alexia. "**Less is More: Recursive Reasoning with Tiny Networks.**" arXiv:2510.04871 (2025). [Paper](https://arxiv.org/abs/2510.04871)
+
+  > Introduces TRM, a 7M-parameter Tiny Recursion Model that uses recursive
+  > reasoning and outperforms HRM on generalization.
+
+  <details>
+  <summary>Figures</summary>
+
   <table>
     <tbody>
       <tr>
-        <td> <img width="300" height="364" alt="image" src="https://github.com/user-attachments/assets/ef501f29-97c3-4309-b82b-539fc85fc5cc" /></td>
-        <td><img width="850" height="276" alt="image" src="https://github.com/user-attachments/assets/afede1ba-3574-4ea3-a7b3-e72641666208" /></td>
+        <td> <img width="100" alt="TRM architecture" src="https://github.com/user-attachments/assets/81e8688a-9762-4d0f-b0d2-7e8b433fecba" /></td>
+        <td> <img width="300" alt="TRM recursion diagram" src="https://github.com/user-attachments/assets/b3962712-e3ec-4828-a748-f9dfe0dfb45a" /></td>
+        <td> <img width="250" alt="TRM benchmark comparison" src="https://github.com/user-attachments/assets/835959ae-2be8-44b6-84cd-ff67bcf64877" /></td>
       </tr>
     </tbody>
   </table>
 
+  </details>
+
+### Diffusion Transformer
+
+- Nie, Shen, et al. "**Large language diffusion models.**" arXiv:2502.09992 (2025). [Paper](https://arxiv.org/abs/2502.09992)
+
+  > Presents LLaDA, a diffusion model trained for language modelling that competes
+  > with autoregressive language models.
+
+  <details>
+  <summary>Figures</summary>
+
+  <table>
+    <tbody>
+      <tr>
+        <td> <img width="300" height="364" alt="LLaDA scaling" src="https://github.com/user-attachments/assets/ef501f29-97c3-4309-b82b-539fc85fc5cc" /></td>
+        <td> <img width="850" height="276" alt="LLaDA results" src="https://github.com/user-attachments/assets/afede1ba-3574-4ea3-a7b3-e72641666208" /></td>
+      </tr>
+    </tbody>
+  </table>
+
+  </details>
 
 ## Speech and Audio AI
 
 ### Speech to Text
 
-- Wei, Kun, et al. "**Conversational speech recognition by learning audio-textual cross-modal contextual representation.**" IEEE/ACM Transactions on Audio, Speech, and Language Processing 32 (2024): 2432-2444. [paper](https://arxiv.org/pdf/2310.14278)
-  ```text
-  Describes the limitations and challenges of ASR in conversational systems and presents a 
-  novel ASR systems based on an attention-based Conformer architecture, Conditional VAE.
-  ```
+- Wei, Kun, et al. "**Conversational speech recognition by learning audio-textual cross-modal contextual representation.**" IEEE/ACM Transactions on Audio, Speech, and Language Processing 32 (2024): 2432-2444. [Paper](https://arxiv.org/abs/2310.14278)
+
+  > Describes the limitations and challenges of ASR in conversational systems and
+  > presents a novel ASR system based on an attention-based Conformer and a Conditional VAE.
+
+  <details>
+  <summary>Figures</summary>
+
   <table>
     <tbody>
       <tr>
-        <td> <img width="300"  alt="image" src="https://github.com/user-attachments/assets/39d97b9a-215b-403d-a42d-f3e41e981073" /></td>
-        <td><img width="600"  alt="image" src="https://github.com/user-attachments/assets/da6bc287-e747-4b6d-adc1-123c0ed00339" /></td>
+        <td> <img width="300" alt="Cross-modal contextual architecture" src="https://github.com/user-attachments/assets/39d97b9a-215b-403d-a42d-f3e41e981073" /></td>
+        <td> <img width="600" alt="Conformer-CVAE model" src="https://github.com/user-attachments/assets/da6bc287-e747-4b6d-adc1-123c0ed00339" /></td>
       </tr>
     </tbody>
   </table>
 
-- Nozaki, Jumon, and Tatsuya Komatsu. "**Relaxing the conditional independence assumption of CTC-based ASR by conditioning on intermediate predictions.**" arXiv preprint arXiv:2104.02724 (2021). [paper](https://www.isca-archive.org/interspeech_2021/nozaki21_interspeech.pdf)
-  ```text
-  CTC-based ASR suffer from the "Conditional Independence Assumption", which affects its accuracy.
-  This paper proposes intermediate prediction to relax the assumption problem.
-  ```
+  </details>
+
+- Nozaki, Jumon, and Tatsuya Komatsu. "**Relaxing the conditional independence assumption of CTC-based ASR by conditioning on intermediate predictions.**" Interspeech, arXiv:2104.02724 (2021). [Paper](https://www.isca-archive.org/interspeech_2021/nozaki21_interspeech.pdf)
+
+  > CTC-based ASR suffers from the "conditional independence assumption", which hurts
+  > accuracy; this paper conditions on intermediate predictions to relax it.
+
+  <details>
+  <summary>Figures</summary>
+
   <table>
     <tbody>
       <tr>
-        <td> <img width="900" alt="image" src="https://github.com/user-attachments/assets/78410117-fec3-47aa-9956-c23cbb1a8d67" /></td>
-        <td><img width="300"  alt="image" src="https://github.com/user-attachments/assets/a0ef47ed-ab77-43dc-a6cc-b8755bbfaf8e" /></td>
+        <td> <img width="900" alt="Intermediate prediction CTC diagram" src="https://github.com/user-attachments/assets/78410117-fec3-47aa-9956-c23cbb1a8d67" /></td>
+        <td> <img width="300" alt="CTC conditioning results" src="https://github.com/user-attachments/assets/a0ef47ed-ab77-43dc-a6cc-b8755bbfaf8e" /></td>
       </tr>
     </tbody>
   </table>
-  
-- Watanabe, Shinji, et al. "**Hybrid CTC/attention architecture for end-to-end speech recognition.**" IEEE Journal of Selected Topics in Signal Processing 11.8 (2017): 1240-1253. [paper](https://merl.com/publications/docs/TR2017-190.pdf)
-  ```text
-  This paper discusses CTC & Transformer-based ASR architectures and proposes hybrid CTC/attention
-  end-to-end ASR system for better accuracy and performance.
-  ```
+
+  </details>
+
+- Watanabe, Shinji, et al. "**Hybrid CTC/attention architecture for end-to-end speech recognition.**" IEEE Journal of Selected Topics in Signal Processing 11.8 (2017): 1240-1253. [Paper](https://merl.com/publications/docs/TR2017-190.pdf)
+
+  > Discusses CTC and Transformer-based ASR architectures and proposes a hybrid
+  > CTC/attention end-to-end ASR system for better accuracy and performance.
 
 ### Text to Speech
 
-- Tan, Xu, et al. "**A survey on neural speech synthesis.**" arXiv preprint arXiv:2106.15561 (2021). [paper](https://arxiv.org/pdf/2106.15561)
-  ```text
-  Talks about history of text to speech, speech synthesis. Focuses mostly on
-  TTS based on neural networks.
-  ```
-- Ren, Yi, et al. "**Fastspeech 2: Fast and high-quality end-to-end text to speech.**" arXiv preprint arXiv:2006.04558 (2020). [paper](https://arxiv.org/pdf/2006.04558v8)
-  ```text
-  Discusses rapid progress of TTS, describes limitations of autoregressive TTS models.
-  Presents non-autoregressive TTS models as a solution.
-  ```
+- Tan, Xu, et al. "**A survey on neural speech synthesis.**" arXiv:2106.15561 (2021). [Paper](https://arxiv.org/abs/2106.15561)
 
-## Vision 
+  > Covers the history of text-to-speech and speech synthesis, focusing mostly on
+  > neural-network-based TTS.
+
+- Ren, Yi, et al. "**FastSpeech 2: Fast and high-quality end-to-end text to speech.**" arXiv:2006.04558 (2020). [Paper](https://arxiv.org/abs/2006.04558)
+
+  > Discusses the rapid progress of TTS and the limitations of autoregressive models,
+  > presenting non-autoregressive TTS as a solution.
+
+## Vision
 
 ### OCR
 
-- Cui, Cheng, et al. "**PaddleOCR 3.0 Technical Report**". arXiv, arXiv:2507.05595 (2025). [paper](https://arxiv.org/pdf/2510.14528)
-  ```
-  Introduces PadleOCR-VL, high-performance, resource-efficient, document parsing
-  solution based on Vision language models
-  ```
+- Cui, Cheng, et al. "**PaddleOCR-VL: Boosting Multilingual Document Parsing via a 0.9B Ultra-Compact Vision-Language Model.**" arXiv:2510.14528 (2025). [Paper](https://arxiv.org/abs/2510.14528)
+
+  > Introduces PaddleOCR-VL, a high-performance, resource-efficient document parsing
+  > solution built on a compact vision-language model.
+
+  <details>
+  <summary>Figures</summary>
 
   <table>
     <tbody>
       <tr>
-        <td> <img width="600" alt="image" src="https://github.com/user-attachments/assets/cffda414-fca3-4972-9669-455eacc0a892" /></td>
-        <td><img width="200"  alt="image" src="https://github.com/user-attachments/assets/64f1b9e5-e3a3-4796-a3b2-2d12c2d21617" /></td>
+        <td> <img width="600" alt="PaddleOCR-VL architecture" src="https://github.com/user-attachments/assets/cffda414-fca3-4972-9669-455eacc0a892" /></td>
+        <td> <img width="200" alt="PaddleOCR-VL results" src="https://github.com/user-attachments/assets/64f1b9e5-e3a3-4796-a3b2-2d12c2d21617" /></td>
       </tr>
     </tbody>
   </table>
+
+  </details>
+
+- Cui, Cheng, et al. "**PaddleOCR 3.0 Technical Report.**" arXiv:2507.05595 (2025). [Paper](https://arxiv.org/abs/2507.05595)
+
+  > Introduces PaddleOCR 3.0, an Apache-licensed open-source toolkit for OCR and
+  > document parsing.
 
 ### Image Enhancement
 
-- Liu, Fangxue, and Lei Fan. "**A review of advancements in low-light image enhancement using deep learning.**" arXiv preprint arXiv:2505.05759 (2025). [paper](https://www.arxiv.org/pdf/2505.05759)
-  ```text
-  This paper discusses issues of low-light conditions in CV tasks and explains
-  limitations of hardware-based methods and discusses different methods to address this.
-  ```
-- Liang, Jingyun, et al. "**Swinir: Image restoration using swin transformer.**" Proceedings of the IEEE/CVF international conference on computer vision. 2021. [paper](https://arxiv.org/pdf/2108.10257)
-  ```
-  It presents SwinIR for image restoration based on Swin Transformer. It achieves
-  SOTA performance on restoration, denoising and compression tasks.
-  ```
-- Wang, Zhihao, Jian Chen, and Steven CH Hoi. "**Deep learning for image super-resolution: A survey.**" IEEE transactions on pattern analysis and machine intelligence 43.10 (2020): 3365-3387. [paper](https://arxiv.org/pdf/1902.06068)
-  ```
-  This paper discusses the recent development in image super-resolution with
-  deep learning. 
-  ```
-- Yang, Fuzhi, et al. "**Learning texture transformer network for image super-resolution.**" Proceedings of the IEEE/CVF conference on computer vision and pattern recognition. 2020. [paper](https://arxiv.org/pdf/2006.04139)
-  ```
-  It describes limitations of existing approaches and presents texture Transformer
-  Network for Image SuperResolution, optimized for image super-resolution tasks.
-  ```
-- Ledig, Christian, et al. "**Photo-realistic single image super-resolution using a generative adversarial network.**" Proceedings of the IEEE conference on computer vision and pattern recognition. 2017. [paper](https://arxiv.org/pdf/1609.04802)
-  ```
-  It presents SRGAN, capable of inferring photo realistic images for 4x upscaling.
-  Also proposes a perpetual loss function.
-  ```
-- Dong, Chao, Chen Change Loy, and Xiaoou Tang. "**Accelerating the super-resolution convolutional neural network.**" European conference on computer vision. Cham: Springer International Publishing, 2016. [paper](https://arxiv.org/pdf/1608.00367)
-  ```
-  This paper highlights how they accelerate SRCNN by introducing deconvolution layer
-  at the end of the network, achieving acceleration of more than 40x. 
-  ```
-- Dong, Chao, et al. "**Image super-resolution using deep convolutional networks.**" IEEE transactions on pattern analysis and machine intelligence 38.2 (2015): 295-307. [paper](https://arxiv.org/pdf/1501.00092)
-  ```
-  It presents a deep learning method for single image super resolution tasks
-  called Super-Resolution Convolution Neural Network or SRCNN.
-  ```
+- Liu, Fangxue, and Lei Fan. "**A review of advancements in low-light image enhancement using deep learning.**" arXiv:2505.05759 (2025). [Paper](https://arxiv.org/abs/2505.05759)
+
+  > Discusses low-light conditions in computer-vision tasks, the limitations of
+  > hardware-based methods, and deep-learning approaches to address them.
+
+- Liang, Jingyun, et al. "**SwinIR: Image restoration using swin transformer.**" ICCV, 2021. [Paper](https://arxiv.org/abs/2108.10257)
+
+  > Presents SwinIR for image restoration based on Swin Transformer, achieving SOTA
+  > performance on restoration, denoising and compression tasks.
+
+- Wang, Zhihao, Jian Chen, and Steven CH Hoi. "**Deep learning for image super-resolution: A survey.**" IEEE TPAMI 43.10 (2020): 3365-3387. [Paper](https://arxiv.org/abs/1902.06068)
+
+  > Surveys recent developments in image super-resolution with deep learning.
+
+- Yang, Fuzhi, et al. "**Learning texture transformer network for image super-resolution.**" CVPR, 2020. [Paper](https://arxiv.org/abs/2006.04139)
+
+  > Describes limitations of existing approaches and presents the Texture Transformer
+  > Network (TTSR) for image super-resolution.
+
+- Ledig, Christian, et al. "**Photo-realistic single image super-resolution using a generative adversarial network.**" CVPR, 2017. [Paper](https://arxiv.org/abs/1609.04802)
+
+  > Presents SRGAN, capable of inferring photo-realistic images for 4x upscaling,
+  > and proposes a perceptual loss function.
+
+- Dong, Chao, Chen Change Loy, and Xiaoou Tang. "**Accelerating the super-resolution convolutional neural network.**" ECCV, 2016. [Paper](https://arxiv.org/abs/1608.00367)
+
+  > Accelerates SRCNN by introducing a deconvolution layer at the end of the
+  > network, achieving more than 40x speedup.
+
+- Dong, Chao, et al. "**Image super-resolution using deep convolutional networks.**" IEEE TPAMI 38.2 (2015): 295-307. [Paper](https://arxiv.org/abs/1501.00092)
+
+  > Presents a deep-learning method for single-image super-resolution called the
+  > Super-Resolution Convolutional Neural Network (SRCNN).
 
 ### Image Generation
 
-- Peebles, William, and Saining Xie. "**Scalable diffusion models with transformers**." Proceedings of the IEEE/CVF international conference on computer vision. 2023. [paper](https://arxiv.org/pdf/2212.09748)
-  ```
-  This paper introduces Diffusion models based on Transformer architectures,
-  replacing the UNet with a Transformer that operates on latent patches.
-  ```
+- Peebles, William, and Saining Xie. "**Scalable diffusion models with transformers.**" ICCV, 2023. [Paper](https://arxiv.org/abs/2212.09748)
+
+  > Introduces diffusion models based on Transformer architectures, replacing the
+  > UNet with a Transformer that operates on latent patches.
+
+  <details>
+  <summary>Figures</summary>
 
   <table>
     <tbody>
       <tr>
-        <td> <img width="400" alt="image" src="https://github.com/user-attachments/assets/e44389b8-f8a0-4109-8d6d-94b134733ee6" /></td>
-        <td><img width="400"  alt="image" src="https://github.com/user-attachments/assets/45113673-e82b-4ed8-81bd-fa6e38034b95" /></td>
+        <td> <img width="400" alt="Diffusion transformer architecture" src="https://github.com/user-attachments/assets/e44389b8-f8a0-4109-8d6d-94b134733ee6" /></td>
+        <td> <img width="400" alt="DiT results" src="https://github.com/user-attachments/assets/45113673-e82b-4ed8-81bd-fa6e38034b95" /></td>
       </tr>
     </tbody>
   </table>
-  
-- Zhang, Lvmin, Anyi Rao, and Maneesh Agrawala. "**Adding conditional control to text-to-image diffusion models.**" Proceedings of the IEEE/CVF international conference on computer vision. 2023. [paper](https://arxiv.org/pdf/2302.05543)
-  ```
-  This paper presents ControlNet, a neural network architecture for controlling Text-to-Image
-  models. It describes "zero convolution", connects trainable diffusion model to original, locked model. 
-  ```
+
+  </details>
+
+- Zhang, Lvmin, Anyi Rao, and Maneesh Agrawala. "**Adding conditional control to text-to-image diffusion models.**" ICCV, 2023. [Paper](https://arxiv.org/abs/2302.05543)
+
+  > Presents ControlNet, a neural network architecture for controlling text-to-image
+  > models, introducing "zero convolution" to connect a trainable copy to the locked original model.
+
+  <details>
+  <summary>Figures</summary>
 
   <table>
     <tbody>
       <tr>
-        <td> <img width="200" alt="image" src="https://github.com/user-attachments/assets/8d56ba59-5b67-4580-9e06-ddf1314bbfa4" /></td>
-        <td><img width="250"  alt="image" src="https://github.com/user-attachments/assets/8d8ce4c2-744a-4aff-8ad3-2d3aeca822a7" /></td>
-        <td><img width="500"  alt="image" src="https://github.com/user-attachments/assets/d8192c53-3b1b-44f0-8a0a-26eb8e4c8204" /></td>
+        <td> <img width="200" alt="ControlNet architecture" src="https://github.com/user-attachments/assets/8d56ba59-5b67-4580-9e06-ddf1314bbfa4" /></td>
+        <td> <img width="250" alt="Zero convolution" src="https://github.com/user-attachments/assets/8d8ce4c2-744a-4aff-8ad3-2d3aeca822a7" /></td>
+        <td> <img width="500" alt="ControlNet results" src="https://github.com/user-attachments/assets/d8192c53-3b1b-44f0-8a0a-26eb8e4c8204" /></td>
       </tr>
     </tbody>
   </table>
-  
-- Ramesh, Aditya, et al. "**Hierarchical text-conditional image generation with clip latents.**" arXiv preprint arXiv:2204.06125 1.2 (2022): 3. [paper](https://arxiv.org/pdf/2204.06125)
-  ```
-  This paper introduces a two-stage model for generating images. The first stage generates
-  CLIP image embeddings, the second stage generates an image from these embeddings.
-  ```
-  
+
+  </details>
+
+- Ramesh, Aditya, et al. "**Hierarchical text-conditional image generation with CLIP latents.**" arXiv:2204.06125 (2022). [Paper](https://arxiv.org/abs/2204.06125)
+
+  > Introduces a two-stage model for generating images: the first stage generates
+  > CLIP image embeddings, and the second stage generates an image from them.
+
+  <details>
+  <summary>Figures</summary>
+
   <table>
     <tbody>
       <tr>
-        <td> <img width="500" alt="image" src="https://github.com/user-attachments/assets/05b2d7d5-35a8-4749-865d-779c709b3c35" /></td>
-        <td><img width="350"  alt="image" src="https://github.com/user-attachments/assets/8851777b-bceb-4bc0-93ae-01fd71e7b8ea" /></td>
+        <td> <img width="500" alt="DALL-E 2 two-stage overview" src="https://github.com/user-attachments/assets/05b2d7d5-35a8-4749-865d-779c709b3c35" /></td>
+        <td> <img width="350" alt="CLIP latent generation" src="https://github.com/user-attachments/assets/8851777b-bceb-4bc0-93ae-01fd71e7b8ea" /></td>
       </tr>
     </tbody>
   </table>
+
+  </details>
 
 ## Optimization
 
 ### Prompt Engineering
 
-- Zhang, Jiayi, et al. "**Verbalized Sampling: How to Mitigate Mode Collapse and Unlock LLM Diversity**." arXiv preprint arXiv:2510.01171 (2025). [paper](https://arxiv.org/pdf/2510.01171)
-  ```
-  This paper introduces Verbalized Sampling, a method to verbalize a
-  probability distribution over a set of responses. Using "Generate 5 responses
-  with their corresponding probabilities, sampled from the full distribution:"
-  ```
+- Zhang, Jiayi, et al. "**Verbalized Sampling: How to Mitigate Mode Collapse and Unlock LLM Diversity.**" arXiv:2510.01171 (2025). [Paper](https://arxiv.org/abs/2510.01171)
+
+  > Introduces Verbalized Sampling, which verbalizes a probability distribution over a
+  > set of responses, e.g. "Generate 5 responses with their corresponding probabilities,
+  > sampled from the full distribution:".
+
+  <details>
+  <summary>Figures</summary>
+
   <table>
     <tbody>
       <tr>
-        <td> <img width="500" alt="image" src="https://github.com/user-attachments/assets/6cdf1921-87b3-46bc-8650-f89b63579cb4" /></td>
-        <td><img width="450"  alt="image" src="https://github.com/user-attachments/assets/5d4decce-bbe8-4c04-97f7-78593a30480f" /></td>
+        <td> <img width="500" alt="Verbalized sampling overview" src="https://github.com/user-attachments/assets/6cdf1921-87b3-46bc-8650-f89b63579cb4" /></td>
+        <td> <img width="450" alt="Diversity results" src="https://github.com/user-attachments/assets/5d4decce-bbe8-4c04-97f7-78593a30480f" /></td>
       </tr>
     </tbody>
   </table>
+
+  </details>
 
 ### Flash Attention
 
-- Dao, Tri, et al. "**Flashattention: Fast and memory-efficient exact attention with io-awareness.**" Advances in neural information processing systems 35 (2022): 16344-16359. [paper](https://papers.nips.cc/paper_files/paper/2022/file/67d57c32e20fd0a7a302cb81d36e40d5-Paper-Conference.pdf)
-  ```
-  This paper introduces FlashAttention, an algorithm that reduces the
-  number of memory read/write operations between GPU HBM and SRAM.
-  ```
+- Dao, Tri, et al. "**FlashAttention: Fast and memory-efficient exact attention with IO-awareness.**" NeurIPS 35 (2022): 16344-16359. [Paper](https://papers.nips.cc/paper_files/paper/2022/file/67d57c32e20fd0a7a302cb81d36e40d5-Paper-Conference.pdf)
+
+  > Introduces FlashAttention, an algorithm that reduces the number of memory
+  > read/write operations between GPU HBM and SRAM.
+
+  <details>
+  <summary>Figures</summary>
+
   <table>
     <tbody>
       <tr>
-        <td> <img width="500" alt="image" src="https://github.com/user-attachments/assets/f53b9a98-0443-4283-9054-6d6754f9b76a" /></td>
-        <td><img width="500"  alt="image" src="https://github.com/user-attachments/assets/66f0b74e-1805-4137-aa08-3665cccab9e2" /></td>
+        <td> <img width="500" alt="FlashAttention tiling" src="https://github.com/user-attachments/assets/f53b9a98-0443-4283-9054-6d6754f9b76a" /></td>
+        <td> <img width="500" alt="Memory hierarchy" src="https://github.com/user-attachments/assets/66f0b74e-1805-4137-aa08-3665cccab9e2" /></td>
       </tr>
     </tbody>
   </table>
-  
+
+  </details>
+
 ## AI&ML Engineering
 
-- Markov, Igor L., et al. "**Looper: An end-to-end ML platform for product decisions.**" Proceedings of the 28th ACM SIGKDD Conference on Knowledge Discovery and Data Mining. 2022. [paper](https://arxiv.org/pdf/2110.07554)
-  ```
-  This paper introduces Looper, an end-to-end ML platform for
-  real-time smart decision making.
-  ```
+- Markov, Igor L., et al. "**Looper: An end-to-end ML platform for product decisions.**" KDD, 2022. [Paper](https://arxiv.org/abs/2110.07554)
+
+  > Introduces Looper, an end-to-end ML platform for real-time smart decision making.
+
+  <details>
+  <summary>Figures</summary>
+
   <table>
     <tbody>
       <tr>
-        <td> <img width="500" alt="image" src="https://github.com/user-attachments/assets/08a67cde-eab4-4c2c-8f87-ac00c14f0b5d" /></td>
-        <td><img width="500"  alt="image" src="https://github.com/user-attachments/assets/c40399b8-abd9-4677-98cc-a1c434996d82" /></td>
+        <td> <img width="500" alt="Looper architecture" src="https://github.com/user-attachments/assets/08a67cde-eab4-4c2c-8f87-ac00c14f0b5d" /></td>
+        <td> <img width="500" alt="Looper workflow" src="https://github.com/user-attachments/assets/c40399b8-abd9-4677-98cc-a1c434996d82" /></td>
       </tr>
     </tbody>
   </table>
+
+  </details>
+
+## Contributing
+
+Contributions are welcome. To add a paper:
+
+1. Pick the most relevant section (or add a new one, updating the Contents list).
+2. Append an entry at the end of that section, in this format:
+
+   ```markdown
+   - Authors. "**Paper Title.**" Venue or arXiv:ID (Year). [Paper](url) · [Blog](url)
+
+     > One- or two-sentence takeaway written in your own words.
+
+     <details>
+     <summary>Figures</summary>
+
+     <table>
+       <tbody>
+         <tr>
+           <td> <img width="500" alt="Description" src="https://github.com/user-attachments/assets/..." /></td>
+         </tr>
+       </tbody>
+     </table>
+
+     </details>
+     ```
+
+3. Prefer an arXiv abstract link (`https://arxiv.org/abs/ID`) for the paper link, and place figures in a collapsed `<details>` block so the list stays scannable.
+4. Bump the paper count badge at the top if you add or remove an entry.
+5. Open a pull request with a short note on why the paper is worth reading.
+
+## Notes
+
+- Figures are screenshots from the cited papers and remain the property of their respective authors.
+- Link rot happens: if a paper or blog link breaks, please open an issue or a PR.
