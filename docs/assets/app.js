@@ -131,9 +131,9 @@
     var gsap = window.gsap;
     var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     var figures = Array.prototype.slice.call(document.querySelectorAll('figure.diagram'));
-    var players = [];
+    var resetters = [];
     var SVG_NS = 'http://www.w3.org/2000/svg';
-    var HINT = 'Press Play or pick a step to watch how this works.';
+    var HINT = 'Pick a step to walk through how this works.';
 
     function prefersReduced() { return !!(mq && mq.matches); }
 
@@ -185,7 +185,7 @@
         if (k < 0) return 1;
         if (u.only >= 0) return u.only === k ? 1 : 0;
         if (u.step === k) return 1;
-        return u.step < k ? 0.34 : 0.13;
+        return u.step < k ? 0.82 : 0.62;
       }
 
       // ---- flow packets along [data-flow] arrows ----
@@ -256,8 +256,6 @@
       var bar = document.createElement('div');
       bar.className = 'fig-bar';
 
-      var playBtn = document.createElement('button');
-      playBtn.type = 'button'; playBtn.className = 'fig-play'; playBtn.textContent = 'Play';
       var backBtn = document.createElement('button');
       backBtn.type = 'button'; backBtn.className = 'fig-back'; backBtn.textContent = 'Back';
       var nextBtn = document.createElement('button');
@@ -281,7 +279,7 @@
       var count = document.createElement('span');
       count.className = 'fig-count';
 
-      bar.appendChild(playBtn); bar.appendChild(backBtn); bar.appendChild(nextBtn);
+      bar.appendChild(backBtn); bar.appendChild(nextBtn);
       bar.appendChild(ticks); bar.appendChild(count);
 
       var note = document.createElement('p');
@@ -297,9 +295,8 @@
       var cap = fig.querySelector('figcaption');
       if (cap && cap.parentNode === fig) fig.insertBefore(wrap, cap); else fig.appendChild(wrap);
 
-      var idxNow = -1, timerId = null, playing = false;
+      var idxNow = -1;
 
-      function clearTimer() { if (timerId) { clearTimeout(timerId); timerId = null; } }
       function markOff(btn, off) {
         if (off) btn.setAttribute('aria-disabled', 'true');
         else btn.removeAttribute('aria-disabled');
@@ -315,7 +312,6 @@
         });
         markOff(backBtn, k <= 0);
         markOff(nextBtn, k >= steps.length - 1);
-        markOff(playBtn, false);
       }
 
       function clearArrow(rec) {
@@ -390,81 +386,35 @@
         renderNote(k);
       }
 
-      function stopAuto() {
-        clearTimer();
-        playing = false;
-        playBtn.textContent = idxNow >= steps.length - 1 && idxNow >= 0 ? 'Replay' : 'Play';
-      }
-      function finish() {
-        clearTimer();
-        playing = false;
-        playBtn.textContent = 'Replay';
-      }
-      function readingMs(k) {
-        var words = ((steps[k].title || '') + ' ' + (steps[k].say || '')).trim().split(/\s+/).length;
-        return Math.min(11000, Math.max(2800, words * 270 + 1300));
-      }
-      function schedule() {
-        clearTimer();
-        if (!playing) return;
-        timerId = setTimeout(function () {
-          timerId = null;
-          if (!playing) return;
-          if (idxNow >= steps.length - 1) { finish(); return; }
-          go(idxNow + 1, true);
-          if (idxNow >= steps.length - 1) finish(); else schedule();
-        }, readingMs(idxNow));
-      }
-
-      var api = {
-        pause: function () { stopAuto(); },
-        reset: function () {
-          stopAuto();
-          flowPaused = false;
-          go(-1, false);
-          playBtn.textContent = 'Play';
-        }
-      };
-      players.push(api);
-
-      playBtn.addEventListener('click', function () {
-        if (playing) { stopAuto(); return; }
-        players.forEach(function (p) { if (p !== api) p.pause(); });
-        if (idxNow < 0 || idxNow >= steps.length - 1) go(0, true);
-        playing = true;
-        playBtn.textContent = 'Pause';
-        schedule();
+      resetters.push(function () {
+        flowPaused = false;
+        go(-1, false);
       });
 
       backBtn.addEventListener('click', function () {
         if (idxNow <= 0) return;
-        stopAuto();
         go(idxNow - 1, true);
       });
 
       nextBtn.addEventListener('click', function () {
         if (idxNow >= steps.length - 1) return;
-        stopAuto();
-        players.forEach(function (p) { if (p !== api) p.pause(); });
         go(idxNow < 0 ? 0 : idxNow + 1, true);
       });
 
       function jumpTo(i) {
-        stopAuto();
-        players.forEach(function (p) { if (p !== api) p.pause(); });
         go(i, true);
       }
 
       document.addEventListener('visibilitychange', function () {
-        if (document.hidden) { api.pause(); pauseFlows(); }
+        if (document.hidden) pauseFlows();
         else resumeFlows();
       });
-      window.addEventListener('pagehide', function () { api.pause(); });
+      window.addEventListener('pagehide', function () { pauseFlows(); });
       if ('IntersectionObserver' in window) {
         var pio = new IntersectionObserver(function (entries) {
           entries.forEach(function (en) {
             if (en.isIntersecting) resumeFlows();
-            else { api.pause(); pauseFlows(); }
+            else pauseFlows();
           });
         }, { threshold: 0 });
         pio.observe(fig);
@@ -474,7 +424,7 @@
     });
 
     window.addEventListener('beforeprint', function () {
-      players.forEach(function (p) { p.reset(); });
+      resetters.forEach(function (reset) { reset(); });
     });
   })();
 })();

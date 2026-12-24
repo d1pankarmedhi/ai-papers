@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How LLMs Actually Get Fast: LLM Inference from First Principles</title>
 <meta name="description" content="A first-principles textbook walkthrough of LLM inference: KV cache, paged memory, continuous batching, FlashAttention, quantization, speculative decoding, disaggregation and more. Compiled from 53 papers.">
+<!-- Bump ?v= on style.css / app.js / guides.js whenever those files change,
+     so returning readers never run new markup against a cached old stylesheet. -->
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -256,7 +258,7 @@ FLOPs per token         2·N    ·  ≈ 16 GFLOPs   (1 multiply + 1 add per para
 <details class="video-note">
   <summary><span>Watch the 28-second video version</span><span class="video-dur">0:28 · 720p · silent</span></summary>
   <div class="video-frame">
-    <video controls preload="none" playsinline width="1280" height="720" poster="assets/videos/poster-prefill-decode.jpg" aria-label="Silent explainer: prefill runs all prompt tokens in one parallel compute-bound pass; decode runs one token per memory-bound pass, 16 GB divided by 3.35 TB/s is about 4.8 ms, roughly 210 tokens per second single-stream ceiling.">
+    <video controls preload="none" playsinline width="1280" height="720" style="display:block;width:100%;max-width:100%;height:auto" poster="assets/videos/poster-prefill-decode.jpg" aria-label="Silent explainer: prefill runs all prompt tokens in one parallel compute-bound pass; decode runs one token per memory-bound pass, 16 GB divided by 3.35 TB/s is about 4.8 ms, roughly 210 tokens per second single-stream ceiling.">
       <source src="assets/videos/prefill-decode.mp4" type="video/mp4">
       Your browser cannot play this video. <a href="assets/videos/prefill-decode.mp4">Download the MP4</a> (28 s, 720p).
     </video>
@@ -437,7 +439,7 @@ H100: 989 TFLOP/s ÷ 3.35 TB/s ≈ <b>295 FLOP/byte</b></div>
 <details class="video-note">
   <summary><span>Watch the 28-second video version</span><span class="video-dur">0:28 · 720p · silent</span></summary>
   <div class="video-frame">
-    <video controls preload="none" playsinline width="1280" height="720" poster="assets/videos/poster-roofline.jpg" aria-label="Silent explainer: log-log roofline with the memory roof and compute roof meeting at 295 FLOP per byte; batch-1 decode sits far left; batching moves to batch 32; quantization doubles arithmetic intensity; prefill sits on the compute roof.">
+    <video controls preload="none" playsinline width="1280" height="720" style="display:block;width:100%;max-width:100%;height:auto" poster="assets/videos/poster-roofline.jpg" aria-label="Silent explainer: log-log roofline with the memory roof and compute roof meeting at 295 FLOP per byte; batch-1 decode sits far left; batching moves to batch 32; quantization doubles arithmetic intensity; prefill sits on the compute roof.">
       <source src="assets/videos/roofline.mp4" type="video/mp4">
       Your browser cannot play this video. <a href="assets/videos/roofline.mp4">Download the MP4</a> (28 s, 720p).
     </video>
@@ -1027,7 +1029,7 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
 <details class="video-note">
   <summary><span>Watch the 28-second video version</span><span class="video-dur">0:28 · 720p · silent</span></summary>
   <div class="video-frame">
-    <video controls preload="none" playsinline width="1280" height="720" poster="assets/videos/poster-continuous-batching.jpg" aria-label="Silent explainer: request-level batching pads finished slots for 7 of 44 slot-steps while waiting for the longest request; continuous batching lets requests leave and join every step; Orca reported up to about 37x throughput.">
+    <video controls preload="none" playsinline width="1280" height="720" style="display:block;width:100%;max-width:100%;height:auto" poster="assets/videos/poster-continuous-batching.jpg" aria-label="Silent explainer: request-level batching pads finished slots for 7 of 44 slot-steps while waiting for the longest request; continuous batching lets requests leave and join every step; Orca reported up to about 37x throughput.">
       <source src="assets/videos/continuous-batching.mp4" type="video/mp4">
       Your browser cannot play this video. <a href="assets/videos/continuous-batching.mp4">Download the MP4</a> (28 s, 720p).
     </video>
@@ -2300,9 +2302,9 @@ speculative expected accepts     = (1 − α^(γ+1)) / (1 − α)   for acceptan
 </div>
 
 <button id="totop" type="button" aria-label="Back to top" title="Back to top"><span aria-hidden="true">↑</span></button>
-<script src="assets/gsap.min.js"></script>
-<script src="assets/guides.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/gsap.min.js?v=3"></script>
+<script src="assets/guides.js?v=3"></script>
+<script src="assets/app.js?v=3"></script>
 </body>
 </html>
 

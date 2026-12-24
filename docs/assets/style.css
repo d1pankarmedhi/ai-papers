@@ -489,8 +489,6 @@ figcaption b { color: var(--ink2); }
 .fig-player button:hover { border-color: var(--control); }
 .fig-player button[aria-disabled="true"] { opacity: .4; cursor: default; }
 .fig-player button[aria-disabled="true"]:hover { border-color: var(--rule-strong); }
-.fig-play { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); min-width: 76px; }
-.fig-play:hover { border-color: var(--accent); }
 .fig-ticks { display: flex; align-items: center; gap: 5px; margin-left: 4px; }
 .fig-player .fig-tick {
   width: 24px;
@@ -579,6 +577,7 @@ figcaption b { color: var(--ink2); }
 .video-frame video {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: auto;
   background: #000;
   border: 1px solid var(--rule);
