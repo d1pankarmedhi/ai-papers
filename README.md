@@ -4,7 +4,7 @@
 
 <p>A curated collection of AI research papers worth reading, with a one-line takeaway and key figures for each.</p>
 
-<p><a href="docs/index.html"><b>📖 Study companion →</b> How LLMs Actually Get Fast — inference from first principles, with annotated diagrams</a></p>
+<p><a href="docs/index.html"><b>Study companion:</b> How LLMs Actually Get Fast: inference from first principles with annotated diagrams</a></p>
 
 [![Papers](https://img.shields.io/badge/papers-53-2f6feb?style=flat)](#contents)
 [![arXiv](https://img.shields.io/badge/source-arXiv-B31B1B?logo=arxiv&logoColor=white)](https://arxiv.org)
@@ -396,10 +396,10 @@ Serving systems and the techniques that make LLM inference fast. Jump to an engi
 | --- | --- |
 | **vLLM** | [PagedAttention (SOSP'23)](https://arxiv.org/abs/2309.06180) · [repo](https://github.com/vllm-project/vllm) |
 | **SGLang** | [SGLang (NeurIPS'24)](https://arxiv.org/abs/2312.07104) · [repo](https://github.com/sgl-project/sglang) |
-| **TensorRT-LLM** | No paper — [docs](https://nvidia.github.io/TensorRT-LLM/) · [NVIDIA blog](https://developer.nvidia.com/blog/nvidia-tensorrt-llm-supercharges-large-language-model-inference-on-nvidia-h100-gpus/) · [repo](https://github.com/NVIDIA/TensorRT-LLM) |
-| **TGI** | No paper — [repo](https://github.com/huggingface/text-generation-inference) |
-| **LMDeploy** | No paper — [repo](https://github.com/InternLM/lmdeploy) |
-| **llama.cpp** | No paper — [repo](https://github.com/ggml-org/llama.cpp) |
+| **TensorRT-LLM** | No paper: [docs](https://nvidia.github.io/TensorRT-LLM/) · [NVIDIA blog](https://developer.nvidia.com/blog/nvidia-tensorrt-llm-supercharges-large-language-model-inference-on-nvidia-h100-gpus/) · [repo](https://github.com/NVIDIA/TensorRT-LLM) |
+| **TGI** | No paper: [repo](https://github.com/huggingface/text-generation-inference) |
+| **LMDeploy** | No paper: [repo](https://github.com/InternLM/lmdeploy) |
+| **llama.cpp** | No paper: [repo](https://github.com/ggml-org/llama.cpp) |
 | **FlashInfer** | [FlashInfer (2025)](https://arxiv.org/abs/2501.01005) · [repo](https://github.com/flashinfer-ai/flashinfer) |
 | **Orca** | [Orca (OSDI'22)](https://www.usenix.org/system/files/osdi22-yu.pdf) |
 
@@ -450,7 +450,7 @@ Serving systems and the techniques that make LLM inference fast. Jump to an engi
 
 - Kwon, Woosuk, et al. "**Efficient Memory Management for Large Language Model Serving with PagedAttention.**" SOSP, 2023. [Paper](https://arxiv.org/abs/2309.06180)
 
-  > **vLLM** — introduces PagedAttention, which stores the KV cache in non-contiguous
+  > **vLLM**: introduces PagedAttention, which stores the KV cache in non-contiguous
   > pages like virtual memory, reducing memory waste and boosting serving throughput.
 
 - Chen, Lequn, et al. "**Punica: Multi-Tenant LoRA Serving.**" arXiv:2310.18547 (2023). [Paper](https://arxiv.org/abs/2310.18547)
@@ -465,7 +465,7 @@ Serving systems and the techniques that make LLM inference fast. Jump to an engi
 
 - Zheng, Lianmin, et al. "**SGLang: Efficient Execution of Structured Language Model Programs.**" NeurIPS, 2024. [Paper](https://arxiv.org/abs/2312.07104)
 
-  > **SGLang** — a frontend language plus runtime with RadixAttention for KV-cache
+  > **SGLang**: a frontend language plus runtime with RadixAttention for KV-cache
   > reuse across calls and compressed finite-state machines for constrained decoding.
 
 - Song, Yixin, et al. "**PowerInfer: Fast Large Language Model Serving with a Consumer-grade GPU.**" arXiv:2312.12456 (2023). [Paper](https://arxiv.org/abs/2312.12456)
@@ -521,7 +521,7 @@ Serving systems and the techniques that make LLM inference fast. Jump to an engi
 
 - Ye, Zihao, et al. "**FlashInfer: Efficient and Customizable Attention Engine for LLM Inference Serving.**" arXiv:2501.01005 (2025). [Paper](https://arxiv.org/abs/2501.01005)
 
-  > **FlashInfer** — a library of composable, customizable attention kernels
+  > **FlashInfer**: a library of composable, customizable attention kernels
   > for serving workloads such as paged, speculative and prefix-shared decoding.
 
 - Park, Sihyeong, et al. "**A Survey on Inference Engines for Large Language Models: Perspectives on Optimization and Efficiency.**" arXiv:2505.01658 (2025). [Paper](https://arxiv.org/abs/2505.01658)

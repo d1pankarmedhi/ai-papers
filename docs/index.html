@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How LLMs Actually Get Fast — LLM Inference from First Principles</title>
-<meta name="description" content="A first-principles textbook walkthrough of LLM inference: KV cache, paged memory, continuous batching, FlashAttention, quantization, speculative decoding, disaggregation and more — compiled from 53 papers.">
+<title>How LLMs Actually Get Fast: LLM Inference from First Principles</title>
+<meta name="description" content="A first-principles textbook walkthrough of LLM inference: KV cache, paged memory, continuous batching, FlashAttention, quantization, speculative decoding, disaggregation and more. Compiled from 53 papers.">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<div id="progress"></div>
+<a class="skip" href="#main">Skip to content</a>
+<div id="progress" aria-hidden="true"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -24,8 +25,8 @@
 <aside class="sidebar">
   <div class="brand">Inference, from First Principles</div>
   <div class="brand-sub">Study companion to <a href="https://github.com/d1pankarmedhi/ai-papers">ai-papers</a> · 53 papers</div>
-  <button id="nav-toggle" aria-expanded="false" aria-controls="toc">☰ Contents</button>
-  <nav id="toc">
+  <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="toc">Contents</button>
+  <nav id="toc" aria-label="Contents">
     <div class="part">I · Foundations</div>
     <a href="#s1"><span class="num">1</span>The machine</a>
     <a href="#s2"><span class="num">2</span>Prefill &amp; decode</a>
@@ -54,16 +55,15 @@
     <a href="#s21"><span class="num">21</span>References</a>
   </nav>
   <div class="tools">
-    <button id="theme-toggle" type="button">☾ Dark</button>
+    <button id="theme-toggle" type="button">Dark theme</button>
   </div>
 </aside>
 
-<main>
+<main id="main">
 
 <header class="hero">
-  <div class="kicker">Study companion · ai-papers</div>
   <h1>How LLMs Actually Get Fast</h1>
-  <p class="sub">LLM inference from first principles. We start with one naive transformer, then add one idea at a time — paged memory, continuous batching, FlashAttention, quantization, speculative decoding — and watch what each change does to latency, throughput and memory.</p>
+  <p class="sub">LLM inference from first principles. We start with one naive transformer, then add one idea at a time: paged memory, continuous batching, FlashAttention, quantization, speculative decoding. At each step we watch what changes in latency, throughput and memory.</p>
   <div class="meta">
     <span><b>53</b> papers distilled</span>
     <span><b>21</b> sections</span>
@@ -73,15 +73,13 @@
 </header>
 
 <div class="howto">
-  <p><strong>How to read this.</strong> Every section follows the same shape: <em>what we have → what breaks → the idea → a diagram → what changed → the trade-off</em>. Each step pulls one of three levers, marked at the top of the section:</p>
-  <p>
-    <span class="badge b-lat">Latency</span> time to the last token (hurt by per-step memory traffic)
-    &nbsp;·&nbsp;
-    <span class="badge b-thru">Throughput</span> tokens per second across all requests
-    &nbsp;·&nbsp;
-    <span class="badge b-mem">Memory</span> bytes of weights and KV cache
-  </p>
-  <p>If you only have a minute, read <a href="#s19">the cheat sheet</a> first, then the running example in <a href="#s2">§2</a> and <a href="#s3">§3</a> — nearly every optimization later is a consequence of those two sections.</p>
+  <p><strong>How to read this.</strong> Every section follows the same shape: <em>what we have, what breaks, the idea, a diagram, what changed, the trade-off</em>. Each step pulls one or more of three levers, marked at the top of the section:</p>
+  <ul class="legend">
+    <li><span class="badge b-lat">Latency</span> time to the last token, hurt by per-step memory traffic</li>
+    <li><span class="badge b-thru">Throughput</span> tokens per second across all requests</li>
+    <li><span class="badge b-mem">Memory</span> bytes of weights and KV cache</li>
+  </ul>
+  <p>If you only have a minute, read <a href="#s19">the cheat sheet</a> first, then the running example in <a href="#s2">§2</a> and <a href="#s3">§3</a>: nearly every optimization later follows from those two sections.</p>
 </div>
 
 <div class="callout idea">
@@ -90,7 +88,7 @@
     <li>Generating a token is cheap compute but reads the <em>entire model</em> from memory: decode is <strong>memory-bandwidth bound</strong>, not compute bound. <span class="cite"><a href="#ref-30">[30]</a></span></li>
     <li>Recomputing past attention costs O(n²); caching it (the KV cache) turns O(n²) into a growing <strong>memory</strong> problem. <span class="cite"><a href="#ref-37">[37]</a></span></li>
     <li>So: cut bytes moved (quantization, FlashAttention), cut bytes stored (paged KV), or do more per step (batching, speculative decoding).</li>
-    <li>Everything else — continuous batching, prefix caching, disaggregation — is about keeping the GPU busy while those memory transfers happen.</li>
+    <li>Everything else (continuous batching, prefix caching, disaggregation) is about keeping the GPU busy while those memory transfers happen.</li>
   </ol>
 </div>
 <div class="part-head">
@@ -101,9 +99,9 @@
 
 <!-- ============ SECTION 1 ============ -->
 <section class="step" id="s1">
-  <span class="sec-num">Section 1</span>
+  <span class="sec-num"><span class="sr-only">Section </span>1</span>
   <h2 class="step-title">The machine we are optimizing</h2>
-  <p class="lede">A decoder-only transformer turns a sequence of tokens into the next token. That is the whole job — and almost all of the cost is in two places: the weight matrices and the attention scores.</p>
+  <p class="lede">A decoder-only transformer turns a sequence of tokens into the next token. That is the whole job, and almost all of the cost is in two places: the weight matrices and the attention scores.</p>
 
   <p>Text is split into <strong>tokens</strong>; each token becomes a vector by an <strong>embedding</strong> lookup, the vectors pass through <strong>L identical blocks</strong> (self-attention, then an MLP), and the final vector is multiplied by an output matrix to give one score (<em>logit</em>) per vocabulary item. A sampler picks the next token, which is appended to the input, and the loop repeats.</p>
 
@@ -143,7 +141,7 @@
       <text x="670" y="206" text-anchor="middle" class="sm">greedy / top-p / temperature</text>
 
       <path d="M670 216 V236 H70 V92" class="dash" marker-end="url(#ah)"/>
-      <text x="370" y="251" text-anchor="middle" class="sm">append the sampled token and run again — this loop is the decode phase</text>
+      <text x="370" y="251" text-anchor="middle" class="sm">append the sampled token and run again: this loop is the decode phase</text>
 
       <text x="450" y="204" text-anchor="middle" class="sm">weights live inside the L blocks:</text>
       <text x="450" y="217" text-anchor="middle" class="sm">2 bytes per parameter at fp16</text>
@@ -156,32 +154,32 @@
 weight bytes (fp16)     2·N    ·  ≈ 16 GB
 FLOPs per token         2·N    ·  ≈ 16 GFLOPs   (1 multiply + 1 add per parameter)</div>
 
-  <p>That <em>2 FLOPs per parameter per token</em> rule is the budget everything else competes against. A token costs roughly 16 GFLOPs of arithmetic and an unavoidable read of 16 GB of weights. Whether that is a <em>compute</em> problem or a <em>memory</em> problem depends on which of the two dominates — that is the subject of §2 and §4.</p>
+  <p>That <em>2 FLOPs per parameter per token</em> rule is the budget everything else competes against. A token costs roughly 16 GFLOPs of arithmetic and an unavoidable read of 16 GB of weights. Whether that is a <em>compute</em> problem or a <em>memory</em> problem depends on which of the two dominates. That is the subject of §2 and §4.</p>
 
   <div class="callout idea">
     <span class="ct">Running example, used everywhere below</span>
     <p><strong>Llama-3-8B on one H100 (80 GB, 3.35 TB/s HBM3, ~989 TFLOP/s bf16 dense, 295 FLOP/byte ridge):</strong> 32 layers, 32 query heads, <b>8 KV heads</b> (grouped-query attention), head dim 128, fp16 weights (16 GB). Prompt 4k tokens, generate 512. Numbers are order-of-magnitude on purpose; the ratios are what matter.</p>
   </div>
 
-  <div class="src"><b>Sources —</b> <a href="#ref-30">[30] Efficiently Scaling Transformer Inference</a> <a href="#ref-3">[3] RoFormer</a> <a href="#ref-37">[37] PagedAttention / vLLM</a></div>
+  <div class="src"><b>Sources</b> <a href="#ref-30">[30] Efficiently Scaling Transformer Inference</a> <a href="#ref-3">[3] RoFormer</a> <a href="#ref-37">[37] PagedAttention / vLLM</a></div>
 </section>
 
 <!-- ============ SECTION 2 ============ -->
 <section class="step" id="s2">
-  <span class="sec-num">Section 2</span>
+  <span class="sec-num"><span class="sr-only">Section </span>2</span>
   <h2 class="step-title">Prefill and decode: two very different jobs</h2>
   <div class="levers"><span class="lbl">Levers</span><span class="badge b-lat">Latency</span><span class="badge b-thru">Throughput</span></div>
   <p class="lede">The same forward pass runs in two radically different regimes. <strong>Prefill</strong> handles all prompt tokens at once and is compute-bound. <strong>Decode</strong> emits one token per pass and is memory-bandwidth-bound.</p>
 
-  <h3>Prefill — the prompt, all at once</h3>
-  <p>Every prompt token is known, so the attention matrix is computed in one big parallel pass over the sequence. Cost is <code>2·N·tokens</code> FLOPs — 4,000 tokens × 16 GFLOPs ≈ 64 TFLOPs, or roughly 65 ms at peak on our H100. The output is the first token <em>plus</em> the K/V vectors for every layer (the KV cache, §3).</p>
+  <h3>Prefill: the prompt, all at once</h3>
+  <p>Every prompt token is known, so the attention matrix is computed in one big parallel pass over the sequence. Cost is <code>2·N·tokens</code> FLOPs: 4,000 tokens × 16 GFLOPs ≈ 64 TFLOPs, or roughly 65 ms at peak on our H100. The output is the first token <em>plus</em> the K/V vectors for every layer (the KV cache, §3).</p>
 
-  <h3>Decode — one token at a time</h3>
-  <p>Now the sequence grows one token at a time. To emit token 512 you must run the full model again — the computation is tiny (16 GFLOPs) but it requires reading all 16 GB of weights to do it. <code>16 GB ÷ 3.35 TB/s ≈ 4.8 ms</code> per token, regardless of how much compute the GPU has. This is why single-stream decode on a GPU sits near ~200 tokens/s and why the GPU is mostly <em>waiting for memory</em>.</p>
+  <h3>Decode: one token at a time</h3>
+  <p>Now the sequence grows one token at a time. To emit token 512 you must run the full model again: the computation is tiny (16 GFLOPs) but it requires reading all 16 GB of weights to do it. <code>16 GB ÷ 3.35 TB/s ≈ 4.8 ms</code> per token, regardless of how much compute the GPU has. This is why single-stream decode on a GPU sits near ~200 tokens/s and why the GPU is mostly <em>waiting for memory</em>.</p>
 
   <figure class="diagram">
     <svg viewBox="0 0 760 300" role="img" aria-label="Prefill processes all prompt tokens in one parallel pass and is compute-bound; decode runs one token per sequential pass and is memory-bandwidth-bound.">
-      <text x="10" y="50" class="t" style="fill:var(--accent)">PREFILL</text>
+      <text x="10" y="50" class="t" style="fill:var(--accent)">Prefill</text>
 
       <rect x="130" y="26" width="400" height="46" rx="8" class="bxa"/>
       <text x="330" y="46" text-anchor="middle" class="t">all N prompt tokens in one pass</text>
@@ -192,7 +190,7 @@ FLOPs per token         2·N    ·  ≈ 16 GFLOPs   (1 multiply + 1 add per para
       <path d="M130 84 H530" class="arr2"/>
       <text x="330" y="100" text-anchor="middle" class="sm">one pass ≈ 64 TFLOPs for 4k tokens ≈ 65 ms at peak</text>
 
-      <text x="10" y="150" class="t" style="fill:var(--warm)">DECODE</text>
+      <text x="10" y="150" class="t" style="fill:var(--warm)">Decode</text>
 
       <g>
         <rect x="130" y="128" width="86" height="40" rx="8" class="bxw"/>
@@ -219,31 +217,31 @@ FLOPs per token         2·N    ·  ≈ 16 GFLOPs   (1 multiply + 1 add per para
         <text x="560" y="161" class="sm">serial dependency</text>
       </g>
 
-      <text x="330" y="190" text-anchor="middle" class="sm">each step reads ~16 GB of weights + the whole KV cache — tiny maths, huge traffic</text>
+      <text x="330" y="190" text-anchor="middle" class="sm">each step reads ~16 GB of weights + the whole KV cache: tiny maths, huge traffic</text>
 
       <rect x="130" y="210" width="400" height="40" rx="8" class="bxw"/>
       <text x="330" y="235" text-anchor="middle" class="t">memory-bandwidth-bound: step time ≈ bytes moved ÷ bandwidth</text>
       <text x="330" y="268" text-anchor="middle" class="sm">16 GB ÷ 3.35 TB/s ≈ 4.8 ms → ~210 tok/s single-stream ceiling (ignoring KV reads)</text>
     </svg>
-    <figcaption><span class="fignum">Figure 2.</span> The two phases. Prefill is a burst of large parallel GEMMs (compute-bound). Decode is a long chain of tiny GEMMs that each re-read the whole model (memory-bound). Most optimizations in this book attack one of these two rows — or try to overlap them.</figcaption>
+    <figcaption><span class="fignum">Figure 2.</span> The two phases. Prefill is a burst of large parallel GEMMs (compute-bound). Decode is a long chain of tiny GEMMs that each re-read the whole model (memory-bound). Most optimizations in this book attack one of these two rows, or try to overlap them.</figcaption>
   </figure>
 
   <div class="callout idea">
     <span class="ct">The two numbers operators care about</span>
-    <p><b>TTFT</b> (time to first token) ≈ prefill latency; <b>TPOT</b> (time per output token) ≈ decode step latency. A serving SLO is usually a pair like “TTFT &lt; 1 s and TPOT &lt; 50 ms”. Every section from here on says which of the two it moves — and later, <em>goodput</em>: requests served per second that still meet the SLO. <span class="cite"><a href="#ref-43">[43]</a></span></p>
+    <p><b>TTFT</b> (time to first token) ≈ prefill latency; <b>TPOT</b> (time per output token) ≈ decode step latency. A serving SLO is usually a pair like “TTFT &lt; 1 s and TPOT &lt; 50 ms”. Every section from here on says which of the two it moves, and later, <em>goodput</em>: requests served per second that still meet the SLO. <span class="cite"><a href="#ref-43">[43]</a></span></p>
   </div>
 
-  <div class="src"><b>Sources —</b> <a href="#ref-30">[30] Efficiently Scaling Transformer Inference</a> <a href="#ref-43">[43] DistServe</a></div>
+  <div class="src"><b>Sources</b> <a href="#ref-30">[30] Efficiently Scaling Transformer Inference</a> <a href="#ref-43">[43] DistServe</a></div>
 </section>
 
 <!-- ============ SECTION 3 ============ -->
 <section class="step" id="s3">
-  <span class="sec-num">Section 3</span>
+  <span class="sec-num"><span class="sr-only">Section </span>3</span>
   <h2 class="step-title">The KV cache: the real cost center</h2>
   <div class="levers"><span class="lbl">Levers</span><span class="badge b-mem">Memory</span><span class="badge b-lat">Latency</span></div>
   <p class="lede">Attention at step <em>t</em> needs the Key and Value vectors of every earlier token. Recomputing them is O(t²); storing them costs memory that grows linearly with context and concurrency. That trade is the KV cache, and almost every serving system is designed around it.</p>
 
-  <p>For a batch of one, the cost of <em>not</em> caching: at token <em>t</em> you would re-project all previous tokens to K and V — quadratic work and quadratic time. So we cache them: at every layer, for every KV head, one Key vector and one Value vector per token.</p>
+  <p>For a batch of one, the cost of <em>not</em> caching: at token <em>t</em> you would re-project all previous tokens to K and V: quadratic work and quadratic time. So we cache them: at every layer, for every KV head, one Key vector and one Value vector per token.</p>
 
   <div class="eq">KV bytes per token = 2 × L × H_kv × d_head × bytes_per_element
 
@@ -295,15 +293,15 @@ Llama-3-70B : 2 × 80 × 8 × 128 × 2 B = 327,680 B = <b>320 KiB / token</b></d
   <ul>
     <li><strong>Context length is quadratic in attention, linear in KV.</strong> Doubling context doubles the cache; it quadruples quadratic attention work (FlashAttention, §5, hides the traffic).</li>
     <li><strong>KV cache is why batching is hard.</strong> Each request's cache grows unpredictably; naive allocators fight over a fixed pool (§10).</li>
-    <li><strong>KV cache is also an opportunity.</strong> If two requests share a prefix (a system prompt, a few-shot block), the same KV vectors can be reused — §12.</li>
+    <li><strong>KV cache is also an opportunity.</strong> If two requests share a prefix (a system prompt, a few-shot block), the same KV vectors can be reused (§12).</li>
   </ul>
 
-  <div class="src"><b>Sources —</b> <a href="#ref-37">[37] PagedAttention / vLLM</a> <a href="#ref-47">[47] vAttention</a> <a href="#ref-30">[30] Efficiently Scaling Transformer Inference</a></div>
+  <div class="src"><b>Sources</b> <a href="#ref-37">[37] PagedAttention / vLLM</a> <a href="#ref-47">[47] vAttention</a> <a href="#ref-30">[30] Efficiently Scaling Transformer Inference</a></div>
 </section>
 
 <!-- ============ SECTION 4 ============ -->
 <section class="step" id="s4">
-  <span class="sec-num">Section 4</span>
+  <span class="sec-num"><span class="sr-only">Section </span>4</span>
   <h2 class="step-title">Where the time goes: arithmetic intensity and the roofline</h2>
   <div class="levers"><span class="lbl">Levers</span><span class="badge b-thru">Throughput</span><span class="badge b-lat">Latency</span></div>
   <p class="lede">One picture explains the entire optimization landscape: plot achievable speed against arithmetic intensity. Decode at batch 1 sits hundreds of times below the machine's ridge point. Every technique in this book either moves it up (do more maths per byte) or moves the roof up (move fewer bytes, §5/§7).</p>
@@ -382,7 +380,7 @@ H100: 989 TFLOP/s ÷ 3.35 TB/s ≈ <b>295 FLOP/byte</b></div>
     <div class="chips"><span class="chip">16 GiB weights</span><span class="chip">128 KiB KV / token</span><span class="chip">~4.8 ms per decode step</span><span class="chip">memory-bandwidth bound</span></div>
   </div>
 
-  <div class="src"><b>Sources —</b> <a href="#ref-30">[30] Efficiently Scaling Transformer Inference</a> <a href="#ref-26">[26] FlashAttention</a> <a href="#ref-37">[37] PagedAttention</a></div>
+  <div class="src"><b>Sources</b> <a href="#ref-30">[30] Efficiently Scaling Transformer Inference</a> <a href="#ref-26">[26] FlashAttention</a> <a href="#ref-37">[37] PagedAttention</a></div>
 </section>
 <div class="part-head">
   <div class="kicker">Part II · One request, faster</div>
@@ -392,10 +390,10 @@ H100: 989 TFLOP/s ÷ 3.35 TB/s ≈ <b>295 FLOP/byte</b></div>
 
 <!-- ============ SECTION 5 ============ -->
 <section class="step" id="s5">
-  <span class="sec-num">Section 5</span>
+  <span class="sec-num"><span class="sr-only">Section </span>5</span>
   <h2 class="step-title">Attention is memory-bound: FlashAttention</h2>
   <div class="levers"><span class="lbl">Levers</span><span class="badge b-lat">Latency</span><span class="badge b-mem">Memory</span></div>
-  <p class="lede">Textbook attention computes a full N×N score matrix and writes it to slow memory. FlashAttention never materialises it: it tiles Q, K, V through fast on-chip SRAM and computes softmax in a single streaming pass — exact, not an approximation.</p>
+  <p class="lede">Textbook attention computes a full N×N score matrix and writes it to slow memory. FlashAttention never materialises it: it tiles Q, K, V through fast on-chip SRAM and computes softmax in a single streaming pass: exact, not an approximation.</p>
 
   <h3>What breaks</h3>
   <p>Standard attention for a head of dimension d:</p>
@@ -403,7 +401,7 @@ H100: 989 TFLOP/s ÷ 3.35 TB/s ≈ <b>295 FLOP/byte</b></div>
 
 N = 8,192 tokens, one head, fp16:  S and P are each 8192² × 2 B = <b>128 MB</b>
 writing S, then reading S, writing P, reading P = several × 128 MB moved per layer per head</div>
-  <p>GPUs have two kinds of memory: large, slow <b>HBM</b> (80 GB at ~3.35 TB/s) and tiny, fast <b>SRAM</b> (~228 KB per SM at ~19 TB/s). The N×N matrix lives in HBM, so attention becomes a memory-traffic problem, not a maths problem — exactly the same disease decode has (§2).</p>
+  <p>GPUs have two kinds of memory: large, slow <b>HBM</b> (80 GB at ~3.35 TB/s) and tiny, fast <b>SRAM</b> (~228 KB per SM at ~19 TB/s). The N×N matrix lives in HBM, so attention becomes a memory-traffic problem, not a maths problem, exactly the same disease decode has (§2).</p>
 
   <h3>The idea: tiling + online softmax</h3>
   <p>Keep small blocks of Q, K, V in SRAM, compute the attention output for each block, and merge the results. The only subtlety is softmax: it needs a global max and a global sum. The <em>online softmax</em> trick maintains two running scalars (max <code>m</code>, sum <code>l</code>) and a running output accumulator, rescaling the previous partial result when a new block raises the max:</p>
@@ -412,7 +410,7 @@ writing S, then reading S, writing P, reading P = several × 128 MB moved per la
     l′ = l·exp(m − m′) + Σ exp(S_block − m′)
     O′ = O·exp(m − m′) + exp(S_block − m′)·V_block
     m, l, O ← m′, l′, O′          # rescaling is one multiply per element</div>
-  <p>Nothing larger than a block ever leaves SRAM. The N×N matrix does not exist anywhere in memory. In the backward pass FlashAttention even <em>recomputes</em> the blocks instead of storing them — extra maths is cheaper than extra HBM traffic.</p>
+  <p>Nothing larger than a block ever leaves SRAM. The N×N matrix does not exist anywhere in memory. In the backward pass FlashAttention even <em>recomputes</em> the blocks instead of storing them: extra maths is cheaper than extra HBM traffic.</p>
 
   <figure class="diagram">
     <svg viewBox="0 0 760 320" role="img" aria-label="Comparison: standard attention writes N by N matrices to HBM repeatedly; FlashAttention keeps tiles in SRAM and only reads Q, K, V and writes O once.">
@@ -429,11 +427,11 @@ writing S, then reading S, writing P, reading P = several × 128 MB moved per la
 
       <rect x="34" y="138" width="130" height="40" rx="6" class="bxw"/>
       <text x="99" y="156" text-anchor="middle" class="lbl">S = Q·Kᵀ</text>
-      <text x="99" y="170" text-anchor="middle" class="sm">N×N — 128 MB</text>
+      <text x="99" y="170" text-anchor="middle" class="sm">N×N: 128 MB</text>
 
       <rect x="34" y="194" width="130" height="40" rx="6" class="bxw"/>
       <text x="99" y="212" text-anchor="middle" class="lbl">P = softmax(S)</text>
-      <text x="99" y="226" text-anchor="middle" class="sm">N×N — 128 MB</text>
+      <text x="99" y="226" text-anchor="middle" class="sm">N×N: 128 MB</text>
 
       <rect x="34" y="250" width="130" height="34" rx="6" class="bxa"/>
       <text x="99" y="272" text-anchor="middle" class="lbl">O = P·V</text>
@@ -452,7 +450,7 @@ writing S, then reading S, writing P, reading P = several × 128 MB moved per la
       <!-- Panel B -->
       <rect x="390" y="10" width="360" height="300" rx="10" class="bx" style="fill:var(--panel)"/>
       <text x="406" y="34" class="t">FlashAttention</text>
-      <text x="406" y="50" class="sm">only Q, K, V and O touch HBM — O(N) traffic</text>
+      <text x="406" y="50" class="sm">only Q, K, V and O touch HBM: O(N) traffic</text>
 
       <rect x="404" y="62" width="170" height="232" rx="8" class="bxg"/>
       <text x="489" y="82" text-anchor="middle" class="lbl">SRAM: tiles of Q, K, V</text>
@@ -462,7 +460,7 @@ writing S, then reading S, writing P, reading P = several × 128 MB moved per la
       <text x="489" y="134" text-anchor="middle" class="lbl">S_block (small)</text>
       <rect x="418" y="160" width="142" height="44" rx="6" class="bxa"/>
       <text x="489" y="178" text-anchor="middle" class="lbl">online softmax</text>
-      <text x="489" y="193" text-anchor="middle" class="sm">running m, l — rescale O</text>
+      <text x="489" y="193" text-anchor="middle" class="sm">running m, l: rescale O</text>
       <rect x="418" y="216" width="142" height="36" rx="6" class="bxa"/>
       <text x="489" y="238" text-anchor="middle" class="lbl">O accumulator</text>
       <path d="M489 148 V158" class="arr"/><path d="M489 204 V214" class="arr"/>
@@ -477,14 +475,14 @@ writing S, then reading S, writing P, reading P = several × 128 MB moved per la
       <text x="666" y="206" text-anchor="middle" class="sm">write O once</text>
       <path d="M574 150 H596" class="arr"/><path d="M596 196 H574" class="arr"/>
     </svg>
-    <figcaption><span class="fignum">Figure 5.</span> Left: standard attention pays O(N²) HBM traffic for S and P. Right: FlashAttention pays O(N) and keeps everything else on-chip, using online softmax to fold blocks together. Same exact result — reported <b>2–4× faster</b> with far less memory. <span class="cite"><a href="#ref-26">[26]</a></span></figcaption>
+    <figcaption><span class="fignum">Figure 5.</span> Left: standard attention pays O(N²) HBM traffic for S and P. Right: FlashAttention pays O(N) and keeps everything else on-chip, using online softmax to fold blocks together. Same exact result, reported <b>2–4× faster</b> with far less memory. <span class="cite"><a href="#ref-26">[26]</a></span></figcaption>
   </figure>
 
   <h3>From FA1 to FA3 to FlashInfer</h3>
   <ul>
-    <li><b>FlashAttention (2022)</b> — the IO-aware tiling + online softmax algorithm; exact; memory O(N) instead of O(N²). Reported 2–4× speedup. <span class="cite"><a href="#ref-26">[26]</a></span></li>
-    <li><b>FlashAttention-3 (2024)</b> — targets Hopper: overlaps matmul and softmax with asynchronous copies (TMA, WGMMA), warp-specialisation and FP8; reported 1.5–2× over FA2 and ~740 TFLOP/s on H100. <span class="cite"><a href="#ref-27">[27]</a></span></li>
-    <li><b>FlashInfer (2025)</b> — an inference-time attention <em>engine</em>: composable, customisable kernel templates with JIT compilation covering paged KV (§10), shared prefixes (§12) and speculative trees (§8). It is the layer that turns all the other optimizations into fast GPU kernels. <span class="cite"><a href="#ref-51">[51]</a></span></li>
+    <li><b>FlashAttention (2022)</b>: the IO-aware tiling + online softmax algorithm; exact; memory O(N) instead of O(N²). Reported 2–4× speedup. <span class="cite"><a href="#ref-26">[26]</a></span></li>
+    <li><b>FlashAttention-3 (2024)</b>: targets Hopper: overlaps matmul and softmax with asynchronous copies (TMA, WGMMA), warp-specialisation and FP8; reported 1.5–2× over FA2 and ~740 TFLOP/s on H100. <span class="cite"><a href="#ref-27">[27]</a></span></li>
+    <li><b>FlashInfer (2025)</b>: an inference-time attention <em>engine</em>: composable, customisable kernel templates with JIT compilation covering paged KV (§10), shared prefixes (§12) and speculative trees (§8). It is the layer that turns all the other optimizations into fast GPU kernels. <span class="cite"><a href="#ref-51">[51]</a></span></li>
   </ul>
 
   <div class="callout good">
@@ -493,18 +491,18 @@ writing S, then reading S, writing P, reading P = several × 128 MB moved per la
   </div>
   <div class="callout warn">
     <span class="ct">Trade-off</span>
-    <p>Kernels are complex and hardware-specific (FA3 is Hopper-only); implementing new attention variants (sliding windows, prefix sharing, trees) means writing new fused kernels — which is exactly the gap FlashInfer fills.</p>
+    <p>Kernels are complex and hardware-specific (FA3 is Hopper-only); implementing new attention variants (sliding windows, prefix sharing, trees) means writing new fused kernels, which is exactly the gap FlashInfer fills.</p>
   </div>
 
-  <div class="src"><b>Sources —</b> <a href="#ref-26">[26] FlashAttention</a> <a href="#ref-27">[27] FlashAttention-3</a> <a href="#ref-51">[51] FlashInfer</a></div>
+  <div class="src"><b>Sources</b> <a href="#ref-26">[26] FlashAttention</a> <a href="#ref-27">[27] FlashAttention-3</a> <a href="#ref-51">[51] FlashInfer</a></div>
 </section>
 
 <!-- ============ SECTION 6 ============ -->
 <section class="step" id="s6">
-  <span class="sec-num">Section 6</span>
+  <span class="sec-num"><span class="sr-only">Section </span>6</span>
   <h2 class="step-title">Position with a twist: RoPE</h2>
-  <div class="levers"><span class="lbl">Levers</span><span class="badge b-thru">Quality</span><span class="badge b-mem">KV compatibility</span></div>
-  <p class="lede">Self-attention is permutation-invariant — it has no idea “cat” came after “the”. Rotary Position Embedding (RoPE) gives every query and key a position by rotating it, and it does so in a way that plays perfectly with the KV cache.</p>
+  <div class="levers"><span class="lbl">Levers</span><span class="badge b-cost">Quality</span><span class="badge b-mem">KV compatibility</span></div>
+  <p class="lede">Self-attention is permutation-invariant: it has no idea “cat” came after “the”. Rotary Position Embedding (RoPE) gives every query and key a position by rotating it, and it does so in a way that plays perfectly with the KV cache.</p>
 
   <h3>What breaks</h3>
   <p>Attention computes <code>softmax(qᵀk)</code>. If you shuffle the tokens, the set of dot products is unchanged, so “dog bites man” and “man bites dog” are the same to the attention layer. You need absolute position to enter the computation in a way that also expresses <em>relative</em> distance (what matters in language).</p>
@@ -551,29 +549,29 @@ x′₂ᵢ₊₁ = x₂ᵢ·sin φ + x₂ᵢ₊₁·cos φ</div>
 
       <rect x="381" y="190" width="352" height="56" rx="8" class="bxg"/>
       <text x="395" y="210" class="lbl">Why it matters for serving:</text>
-      <text x="395" y="226" class="sm">q′ and k′ are computed once per token — K′ is already rotated when</text>
+      <text x="395" y="226" class="sm">q′ and k′ are computed once per token: K′ is already rotated when</text>
       <text x="395" y="240" class="sm">stored in the KV cache, so positions stay consistent across steps.</text>
     </svg>
-    <figcaption><span class="fignum">Figure 6.</span> Left: position = rotation angle, so absolute position is encoded while the dot product only sees the <em>difference</em> (m − n). Right: high-frequency pairs capture local order, low-frequency pairs capture long-range order — the geometric frequency ladder. <span class="cite"><a href="#ref-3">[3]</a></span></figcaption>
+    <figcaption><span class="fignum">Figure 6.</span> Left: position = rotation angle, so absolute position is encoded while the dot product only sees the <em>difference</em> (m − n). Right: high-frequency pairs capture local order, low-frequency pairs capture long-range order: the geometric frequency ladder. <span class="cite"><a href="#ref-3">[3]</a></span></figcaption>
   </figure>
 
   <div class="callout idea">
     <span class="ct">Why this belongs in an inference book</span>
-    <p>RoPE is applied to Queries and Keys <em>before</em> caching, so the KV cache stores already-positioned vectors — no re-indexing when the sequence grows. That compatibility, and its clean relative-position property, is why RoPE is the default in virtually every modern open model; long-context variants mostly just change the base/frequency schedule. <span class="cite"><a href="#ref-3">[3]</a></span></p>
+    <p>RoPE is applied to Queries and Keys <em>before</em> caching, so the KV cache stores already-positioned vectors: no re-indexing when the sequence grows. That compatibility, and its clean relative-position property, is why RoPE is the default in virtually every modern open model; long-context variants mostly just change the base/frequency schedule. <span class="cite"><a href="#ref-3">[3]</a></span></p>
   </div>
 
-  <div class="src"><b>Sources —</b> <a href="#ref-3">[3] RoFormer: Enhanced Transformer with Rotary Position Embedding</a></div>
+  <div class="src"><b>Sources</b> <a href="#ref-3">[3] RoFormer: Enhanced Transformer with Rotary Position Embedding</a></div>
 </section>
 
 <!-- ============ SECTION 7 ============ -->
 <section class="step" id="s7">
-  <span class="sec-num">Section 7</span>
+  <span class="sec-num"><span class="sr-only">Section </span>7</span>
   <h2 class="step-title">Fewer bits per weight: quantization</h2>
   <div class="levers"><span class="lbl">Levers</span><span class="badge b-mem">Memory</span><span class="badge b-lat">Latency</span><span class="badge b-thru">Throughput</span></div>
-  <p class="lede">Decode speed is set by bytes read per token. Halving the bytes per weight doubles arithmetic intensity and halves the time — if you can do it without wrecking accuracy. Naive rounding can't; that is what SmoothQuant, GPTQ and AWQ fix.</p>
+  <p class="lede">Decode speed is set by bytes read per token. Halving the bytes per weight doubles arithmetic intensity and halves the time, if you can do it without wrecking accuracy. Naive rounding can't; that is what SmoothQuant, GPTQ and AWQ fix.</p>
 
   <h3>What breaks</h3>
-  <p>Weights are stored in fp16 (2 bytes). Round each to a grid of fewer bits and errors accumulate over 80 layers — worse, in LLMs a handful of <em>activation</em> channels have huge outliers that a per-tensor INT8 grid cannot cover without crushing everything else.</p>
+  <p>Weights are stored in fp16 (2 bytes). Round each to a grid of fewer bits and errors accumulate over 80 layers. Worse, in LLMs a handful of <em>activation</em> channels have huge outliers that a per-tensor INT8 grid cannot cover without crushing everything else.</p>
 
   <div class="eq">fp16 weights  →  2 bytes/param  →  16 GB (8B model)
 int8  weights  →  1 byte/param   →   8 GB   →  ~2× less traffic per token
@@ -608,41 +606,41 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
       <text x="341" y="34" class="t">Three ways to quantize without breaking the model</text>
 
       <rect x="341" y="48" width="393" height="66" rx="8" class="bxg"/>
-      <text x="355" y="68" class="lbl" style="fill:var(--green)">SmoothQuant — W8A8 (weights AND activations)</text>
+      <text x="355" y="68" class="lbl" style="fill:var(--green)">SmoothQuant: W8A8 (weights AND activations)</text>
       <text x="355" y="84" class="sm">activation channels have huge outliers → one scale can't cover them</text>
       <text x="355" y="98" class="sm">scale per channel: s = max|X|ᵅ / max|W|^(1−α) → Y = (X·s⁻¹)(s·W)</text>
 
       <rect x="341" y="122" width="393" height="66" rx="8" class="bxa"/>
-      <text x="355" y="142" class="lbl" style="fill:var(--accent)">GPTQ — 3–4 bit, weight-only</text>
+      <text x="355" y="142" class="lbl" style="fill:var(--accent)">GPTQ: 3–4 bit, weight-only</text>
       <text x="355" y="158" class="sm">quantize one column at a time; use second-order (Hessian) info to</text>
       <text x="355" y="172" class="sm">update the not-yet-quantized weights so later errors are compensated</text>
 
       <rect x="341" y="196" width="393" height="66" rx="8" class="bxw"/>
-      <text x="355" y="216" class="lbl" style="fill:var(--warm)">AWQ — W4A16 (weight-only, activation-aware)</text>
+      <text x="355" y="216" class="lbl" style="fill:var(--warm)">AWQ: W4A16 (weight-only, activation-aware)</text>
       <text x="355" y="232" class="sm">only ~1% of weights are salient; scale them up (per-channel) using</text>
       <text x="355" y="246" class="sm">activation magnitudes → 4-bit weights at FP16 latency savings</text>
     </svg>
-    <figcaption><span class="fignum">Figure 7.</span> Left: bytes per weight translate directly into decode latency. Right: the three fault lines — activation outliers (SmoothQuant), sequential error accumulation (GPTQ), and a tiny set of salient weights (AWQ). They are complementary: AWQ/GPTQ are weight-only; SmoothQuant unlocks INT8 activations too. <span class="cite"><a href="#ref-31">[31]</a> <a href="#ref-29">[29]</a> <a href="#ref-36">[36]</a></span></figcaption>
+    <figcaption><span class="fignum">Figure 7.</span> Left: bytes per weight translate directly into decode latency. Right: the three fault lines: activation outliers (SmoothQuant), sequential error accumulation (GPTQ), and a tiny set of salient weights (AWQ). They are complementary: AWQ/GPTQ are weight-only; SmoothQuant unlocks INT8 activations too. <span class="cite"><a href="#ref-31">[31]</a> <a href="#ref-29">[29]</a> <a href="#ref-36">[36]</a></span></figcaption>
   </figure>
 
   <h3>How each one works, briefly</h3>
   <ul>
-    <li><b>SmoothQuant</b> — the problem is fast-varying <em>activations</em>, not weights. Rescaling activation channels and inversely rescaling the corresponding weight rows is algebraically a no-op for the output, but moves outliers out of activations, making both easy to quantize to INT8. Reported ~1.6× speedup and ~2× memory reduction with negligible drop. <span class="cite"><a href="#ref-31">[31]</a></span></li>
-    <li><b>GPTQ</b> — an approximate second-order (Hessian-based) post-training method: quantize a weight, then use the Hessian to update the remaining weights in the same layer to absorb the error. Works layer by layer with a small calibration set. <span class="cite"><a href="#ref-29">[29]</a></span></li>
-    <li><b>AWQ</b> — finds the ~1% salient channels from activation magnitudes and protects them with per-channel scaling, staying weight-only (INT4) so it slots into existing fp16 kernels. Reported ~3× speedup over fp16 on edge GPUs. <span class="cite"><a href="#ref-36">[36]</a></span></li>
+    <li><b>SmoothQuant</b>: the problem is fast-varying <em>activations</em>, not weights. Rescaling activation channels and inversely rescaling the corresponding weight rows is algebraically a no-op for the output, but moves outliers out of activations, making both easy to quantize to INT8. Reported ~1.6× speedup and ~2× memory reduction with negligible drop. <span class="cite"><a href="#ref-31">[31]</a></span></li>
+    <li><b>GPTQ</b>: an approximate second-order (Hessian-based) post-training method: quantize a weight, then use the Hessian to update the remaining weights in the same layer to absorb the error. Works layer by layer with a small calibration set. <span class="cite"><a href="#ref-29">[29]</a></span></li>
+    <li><b>AWQ</b>: finds the ~1% salient channels from activation magnitudes and protects them with per-channel scaling, staying weight-only (INT4) so it slots into existing fp16 kernels. Reported ~3× speedup over fp16 on edge GPUs. <span class="cite"><a href="#ref-36">[36]</a></span></li>
   </ul>
 
   <div class="callout warn">
     <span class="ct">Trade-off</span>
-    <p>Weight-only (AWQ, GPTQ) keeps activations in fp16 — an easy drop-in with a small accuracy cost. Full W8A8 (SmoothQuant) needs calibration and kernels for INT8 matmuls, and INT4 <em>activations</em> remain fragile. Always numbers matter more than the technique name: measure on your task. <span class="cite"><a href="#ref-52">[52]</a></span></p>
+    <p>Weight-only (AWQ, GPTQ) keeps activations in fp16, an easy drop-in with a small accuracy cost. Full W8A8 (SmoothQuant) needs calibration and kernels for INT8 matmuls, and INT4 <em>activations</em> remain fragile. Numbers always matter more than the technique name: measure on your task. <span class="cite"><a href="#ref-52">[52]</a></span></p>
   </div>
 
-  <div class="src"><b>Sources —</b> <a href="#ref-31">[31] SmoothQuant</a> <a href="#ref-29">[29] GPTQ</a> <a href="#ref-36">[36] AWQ</a> <a href="#ref-52">[52] Inference Engines survey</a></div>
+  <div class="src"><b>Sources</b> <a href="#ref-31">[31] SmoothQuant</a> <a href="#ref-29">[29] GPTQ</a> <a href="#ref-36">[36] AWQ</a> <a href="#ref-52">[52] Inference Engines survey</a></div>
 </section>
 
 <!-- ============ SECTION 8 ============ -->
 <section class="step" id="s8">
-  <span class="sec-num">Section 8</span>
+  <span class="sec-num"><span class="sr-only">Section </span>8</span>
   <h2 class="step-title">More tokens per step: speculative decoding</h2>
   <div class="levers"><span class="lbl">Levers</span><span class="badge b-lat">Latency</span><span class="badge b-thru">Throughput</span></div>
   <p class="lede">Decode leaves the GPU's maths units idle while waiting on memory. Use that idle compute to guess several future tokens cheaply, then let the big model verify all guesses in the same forward pass it would have spent on one. Lossless by construction.</p>
@@ -656,7 +654,7 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
     <li>The target model does <em>one</em> forward pass over all γ candidates (attention over a tree/sequence) and produces its own distribution for each position.</li>
     <li>Accept token <em>xᵢ</em> with probability <code>min(1, p(xᵢ)/q(xᵢ))</code>; at the first rejection, sample from the corrected residual <code>max(0, p − q)</code> and stop.</li>
   </ol>
-  <p>That rejection rule is standard importance-sampling rejection sampling: the accepted tokens are distributed exactly as if sampled from the target — <strong>zero quality loss</strong>. If acceptance rate per token is α and the draft is nearly free, expected accepted tokens per target pass is <code>(1−α^(γ+1))/(1−α)</code>.</p>
+  <p>That rejection rule is standard importance-sampling rejection sampling: the accepted tokens are distributed exactly as if sampled from the target: <strong>zero quality loss</strong>. If acceptance rate per token is α and the draft is nearly free, expected accepted tokens per target pass is <code>(1−α^(γ+1))/(1−α)</code>.</p>
 
   <figure class="diagram">
     <svg viewBox="0 0 760 300" role="img" aria-label="Speculative decoding: a cheap draft proposes four tokens, the target verifies them in one pass, three are accepted and the fourth is corrected; a tree shows Medusa, EAGLE and EAGLE-2 draft variants.">
@@ -720,7 +718,7 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
 
   <div class="callout warn">
     <span class="ct">Trade-off</span>
-    <p>Speedup is β = accepted tokens ÷ target passes, and it collapses when acceptance is low (e.g. creative tasks or a mismatched draft). Verification also adds compute proportional to tree size, so at large batch — where the GPU is already compute-bound — speculative decoding can <em>reduce</em> throughput. It is a latency tool first. <span class="cite"><a href="#ref-44">[44]</a> <a href="#ref-49">[49]</a></span></p>
+    <p>Speedup is β = accepted tokens ÷ target passes, and it collapses when acceptance is low (e.g. creative tasks or a mismatched draft). Verification also adds compute proportional to tree size, so at large batch, where the GPU is already compute-bound, speculative decoding can <em>reduce</em> throughput. It is a latency tool first. <span class="cite"><a href="#ref-44">[44]</a> <a href="#ref-49">[49]</a></span></p>
   </div>
 
   <div class="recap">
@@ -729,7 +727,7 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
     <div class="chips"><span class="chip">FlashAttention (2–4×)</span><span class="chip">4-bit weights: 4 GB</span><span class="chip">speculative decoding: β tokens / pass</span><span class="chip">still: 1 user at a time</span></div>
   </div>
 
-  <div class="src"><b>Sources —</b> <a href="#ref-32">[32] Speculative Decoding</a> <a href="#ref-33">[33] Speculative Sampling</a> <a href="#ref-44">[44] Medusa</a> <a href="#ref-45">[45] EAGLE</a> <a href="#ref-49">[49] EAGLE-2</a></div>
+  <div class="src"><b>Sources</b> <a href="#ref-32">[32] Speculative Decoding</a> <a href="#ref-33">[33] Speculative Sampling</a> <a href="#ref-44">[44] Medusa</a> <a href="#ref-45">[45] EAGLE</a> <a href="#ref-49">[49] EAGLE-2</a></div>
 </section>
 <div class="part-head">
   <div class="kicker">Part III · Many requests, one GPU</div>
@@ -739,7 +737,7 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
 
 <!-- ============ SECTION 9 ============ -->
 <section class="step" id="s9">
-  <span class="sec-num">Section 9</span>
+  <span class="sec-num"><span class="sr-only">Section </span>9</span>
   <h2 class="step-title">Continuous batching: Orca</h2>
   <div class="levers"><span class="lbl">Levers</span><span class="badge b-thru">Throughput</span><span class="badge b-lat">Latency</span></div>
   <p class="lede">Naive batching waits for a group of requests to finish before starting new ones. Continuous batching makes the scheduling decision every single decode step: a finished request leaves, a waiting request joins immediately, and lengths no longer have to match.</p>
@@ -751,7 +749,7 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
   <ol>
     <li><b>Schedule per iteration, not per batch.</b> After each decode step, any finished sequence is removed and any waiting sequence is admitted (first-come or occupancy-based).</li>
     <li><b>Selective batching.</b> Prefill requests (matrix-matrix) and decode requests (matrix-vector) are split into separate sub-batches so each runs an efficient kernel instead of dragging both through one padded kernel.</li>
-    <li><b>Occupancy-based scheduling.</b> Admit new requests only while the GPU is not yet saturated — protects latency of in-flight requests.</li>
+    <li><b>Occupancy-based scheduling.</b> Admit new requests only while the GPU is not yet saturated; this protects latency of in-flight requests.</li>
   </ol>
 
   <figure class="diagram">
@@ -865,36 +863,36 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
       </g>
       <text x="118" y="384" class="sm">no padding: the batch shrinks and grows every step to fit whoever is live</text>
     </svg>
-    <figcaption><span class="fignum">Figure 9.</span> Top: request-level batching — the whole group is padded to the longest member and nothing new starts until it ends. Bottom: continuous batching — at every iteration finished sequences leave and waiting ones join, so padding disappears. Orca reported up to <b>~37× throughput</b> over request-level baselines on GPT-3-175B. <span class="cite"><a href="#ref-28">[28]</a></span></figcaption>
+    <figcaption><span class="fignum">Figure 9.</span> Top: request-level batching, where the whole group is padded to the longest member and nothing new starts until it ends. Bottom: continuous batching, where at every iteration finished sequences leave and waiting ones join, so padding disappears. Orca reported up to <b>~37× throughput</b> over request-level baselines on GPT-3-175B. <span class="cite"><a href="#ref-28">[28]</a></span></figcaption>
   </figure>
 
   <h3>Selective batching, why it matters</h3>
-  <p>A prefill request has many tokens per sequence (matrix-matrix product); a decode request has one (matrix-vector, limited by memory bandwidth). Diluting decodes with a long prefill inside a single kernel is wasteful in both directions. Orca's <em>selective batching</em> runs the two sub-batches with different kernels and concatenates only where safe. This one insight — prefill and decode have different shapes — is the seed of chunked prefill (§11) and disaggregation (§13).</p>
+  <p>A prefill request has many tokens per sequence (matrix-matrix product); a decode request has one (matrix-vector, limited by memory bandwidth). Diluting decodes with a long prefill inside a single kernel is wasteful in both directions. Orca's <em>selective batching</em> runs the two sub-batches with different kernels and concatenates only where safe. This one insight, that prefill and decode have different shapes, is the seed of chunked prefill (§11) and disaggregation (§13).</p>
 
   <div class="callout good">
     <span class="ct">What changed</span>
     <p>Throughput scales with the number of live sequences until the GPU saturates; latency is protected because short requests finish as soon as they are done. Continuous batching is now standard in vLLM, SGLang, TGI and TensorRT-LLM. <span class="cite"><a href="#ref-52">[52]</a></span></p>
   </div>
 
-  <div class="src"><b>Sources —</b> <a href="#ref-28">[28] Orca</a> <a href="#ref-52">[52] Inference Engines survey</a></div>
+  <div class="src"><b>Sources</b> <a href="#ref-28">[28] Orca</a> <a href="#ref-52">[52] Inference Engines survey</a></div>
 </section>
 
 <!-- ============ SECTION 10 ============ -->
 <section class="step" id="s10">
-  <span class="sec-num">Section 10</span>
+  <span class="sec-num"><span class="sr-only">Section </span>10</span>
   <h2 class="step-title">Virtual memory for the KV cache: PagedAttention &amp; vAttention</h2>
   <div class="levers"><span class="lbl">Levers</span><span class="badge b-mem">Memory</span><span class="badge b-thru">Throughput</span></div>
-  <p class="lede">Each request's KV cache grows unpredictably, so contiguous allocation either over-reserves (waste) or fragments. Borrow the operating system's answer: fixed-size pages, an indirection table, and copy-on-write. That is PagedAttention — the idea that made vLLM fast.</p>
+  <p class="lede">Each request's KV cache grows unpredictably, so contiguous allocation either over-reserves (waste) or fragments. Borrow the operating system's answer: fixed-size pages, an indirection table, and copy-on-write. That is PagedAttention, the idea that made vLLM fast.</p>
 
   <h3>What breaks: contiguous allocation</h3>
-  <p>You do not know a request's output length in advance. Reserve the maximum and you waste memory proportional to the gap between max and actual; grow contiguously and you must copy when reallocating, and leave unusable gaps between buffers. Measurements in the vLLM paper found only ~20–38% of KV memory was actually spent on token states in naive systems — the rest was reserved-but-unused, internal fragmentation, or external fragmentation. <span class="cite"><a href="#ref-37">[37]</a></span></p>
+  <p>You do not know a request's output length in advance. Reserve the maximum and you waste memory proportional to the gap between max and actual; grow contiguously and you must copy when reallocating, and leave unusable gaps between buffers. Measurements in the vLLM paper found only ~20–38% of KV memory was actually spent on token states in naive systems; the rest was reserved-but-unused, internal fragmentation, or external fragmentation. <span class="cite"><a href="#ref-37">[37]</a></span></p>
 
   <h3>The idea: pages and a page table</h3>
   <ul>
     <li>Cut the KV cache into fixed-size <b>blocks</b> (typically 16 tokens per block, one block per layer).</li>
     <li>Each sequence has a <b>block table</b>: logical block index → physical block index, just like a process page table.</li>
     <li>Blocks are allocated <b>on demand</b> when a sequence grows; the last block is the only one partially filled → internal fragmentation is at most one block per sequence (&lt;4% in practice).</li>
-    <li>Because blocks are small and non-contiguous, sequences <b>share</b> blocks via refcounts and <b>copy-on-write</b> — free reuse for beam search, parallel sampling, shared system prompts.</li>
+    <li>Because blocks are small and non-contiguous, sequences <b>share</b> blocks via refcounts and <b>copy-on-write</b>: free reuse for beam search, parallel sampling, shared system prompts.</li>
     <li>When the pool is full: preempt/evict a sequence (swap or recompute), LRU-style.</li>
   </ul>
 
@@ -926,7 +924,7 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
       <text x="40" y="246" class="lbl">actual tokens stored: ≈ 39%</text>
       <text x="40" y="262" class="sm">the rest is reservation + fragmentation,</text>
       <text x="40" y="276" class="sm">and it is the reason batch sizes stay small</text>
-      <text x="40" y="290" class="sm">[37, §4.1] — pool utilisation ≈ 20–38%</text>
+      <text x="40" y="290" class="sm">[37, §4.1]: pool utilisation ≈ 20–38%</text>
 
       <!-- Right -->
       <rect x="355" y="10" width="395" height="310" rx="10" class="bx" style="fill:var(--panel)"/>
@@ -972,29 +970,29 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
       <text x="385" y="280" class="sm">vLLM reports near-zero fragmentation and 2–4× throughput vs</text>
       <text x="385" y="294" class="sm">contiguous allocators at equal latency [37]</text>
     </svg>
-    <figcaption><span class="fignum">Figure 10.</span> Left: contiguous reservation wastes most of the pool. Right: PagedAttention allocates 16-token blocks on demand, stores the mapping in a per-sequence block table, and shares blocks by reference count — the same tricks an OS uses for virtual memory. <span class="cite"><a href="#ref-37">[37]</a></span></figcaption>
+    <figcaption><span class="fignum">Figure 10.</span> Left: contiguous reservation wastes most of the pool. Right: PagedAttention allocates 16-token blocks on demand, stores the mapping in a per-sequence block table, and shares blocks by reference count, the same tricks an OS uses for virtual memory. <span class="cite"><a href="#ref-37">[37]</a></span></figcaption>
   </figure>
 
   <div class="callout idea">
     <span class="ct">The alternative: vAttention</span>
-    <p>Paging has a cost: the attention kernel must gather non-contiguous blocks. <b>vAttention</b> keeps the KV cache <em>logically contiguous</em> using CUDA virtual-memory APIs — physical pages can be added on demand but the virtual address range stays contiguous, so attention kernels stay simple and fast while memory is still allocated dynamically. <span class="cite"><a href="#ref-47">[47]</a></span></p>
+    <p>Paging has a cost: the attention kernel must gather non-contiguous blocks. <b>vAttention</b> keeps the KV cache <em>logically contiguous</em> using CUDA virtual-memory APIs: physical pages can be added on demand but the virtual address range stays contiguous, so attention kernels stay simple and fast while memory is still allocated dynamically. <span class="cite"><a href="#ref-47">[47]</a></span></p>
   </div>
 
-  <div class="src"><b>Sources —</b> <a href="#ref-37">[37] PagedAttention / vLLM</a> <a href="#ref-47">[47] vAttention</a> <a href="#ref-51">[51] FlashInfer (paged attention kernels)</a></div>
+  <div class="src"><b>Sources</b> <a href="#ref-37">[37] PagedAttention / vLLM</a> <a href="#ref-47">[47] vAttention</a> <a href="#ref-51">[51] FlashInfer (paged attention kernels)</a></div>
 </section>
 
 <!-- ============ SECTION 11 ============ -->
 <section class="step" id="s11">
-  <span class="sec-num">Section 11</span>
+  <span class="sec-num"><span class="sr-only">Section </span>11</span>
   <h2 class="step-title">Chunked prefill: Sarathi-Serve &amp; DeepSpeed-FastGen</h2>
   <div class="levers"><span class="lbl">Levers</span><span class="badge b-lat">Latency</span><span class="badge b-thru">Throughput</span></div>
-  <p class="lede">A 4k-token prefill is a long compute burst. If it shares an iteration with decodes, every decode in the batch waits for it — a latency spike (TPOT) every time a prompt arrives. Split the prefill into chunks and give every iteration the same token budget instead.</p>
+  <p class="lede">A 4k-token prefill is a long compute burst. If it shares an iteration with decodes, every decode in the batch waits for it, a latency spike (TPOT) every time a prompt arrives. Split the prefill into chunks and give every iteration the same token budget instead.</p>
 
   <h3>What breaks</h3>
   <p>Mixing prefill and decode in one batch is uncomfortable: prefill wants to be compute-bound and large; decode wants small, frequent, stall-free steps. If you let the prefill run as one big block, TPOT spikes by hundreds of milliseconds and SLOs break; if you defer prefill, TTFT balloons. <span class="cite"><a href="#ref-46">[46]</a> <a href="#ref-42">[42]</a></span></p>
 
   <h3>The idea: a fixed token budget per iteration</h3>
-  <p><b>Sarathi-Serve</b> splits each long prompt into <em>chunks</em> (e.g. 512 tokens) and packs chunks together with decode tokens so every iteration does roughly the same amount of work — <em>stall-free batching</em>. Long prefills are spread across several iterations while decodes keep ticking; throughput and latency are traded smoothly instead of in spikes. <b>DeepSpeed-FastGen</b>'s Dynamic SplitFuse does the same thing with a different scheduling rule: split prompts so that a running batch of decodes always gets an equal share, fusing the prefill fragment with the decode batch. <span class="cite"><a href="#ref-46">[46]</a> <a href="#ref-42">[42]</a></span></p>
+  <p><b>Sarathi-Serve</b> splits each long prompt into <em>chunks</em> (e.g. 512 tokens) and packs chunks together with decode tokens so every iteration does roughly the same amount of work: <em>stall-free batching</em>. Long prefills are spread across several iterations while decodes keep ticking; throughput and latency are traded smoothly instead of in spikes. <b>DeepSpeed-FastGen</b>'s Dynamic SplitFuse does the same thing with a different scheduling rule: split prompts so that a running batch of decodes always gets an equal share, fusing the prefill fragment with the decode batch. <span class="cite"><a href="#ref-46">[46]</a> <a href="#ref-42">[42]</a></span></p>
 
   <figure class="diagram">
     <svg viewBox="0 0 760 300" role="img" aria-label="Top: without chunking, one long prefill occupies an iteration and blocks decodes. Bottom: with chunked prefill/SplitFuse, each iteration has a fixed budget mixing prefill chunks and decode tokens.">
@@ -1003,7 +1001,7 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
       <g>
         <rect x="60" y="36" width="150" height="24" rx="3" class="bxg"/><text x="135" y="52" text-anchor="middle" class="sm">decode tokens</text>
         <rect x="214" y="36" width="460" height="24" rx="3" class="bxw"/>
-        <text x="444" y="52" text-anchor="middle" class="lbl">prefill of a 4,000-token prompt — one iteration's compute</text>
+        <text x="444" y="52" text-anchor="middle" class="lbl">prefill of a 4,000-token prompt: one iteration's compute</text>
         <rect x="678" y="36" width="70" height="24" rx="3" class="bxg"/><text x="713" y="52" text-anchor="middle" class="sm">decode</text>
       </g>
       <text x="60" y="78" class="note">→ every decode in flight waits; TPOT spikes; SLO violated</text>
@@ -1051,7 +1049,7 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
       <rect x="60" y="264" width="670" height="24" rx="6" class="bxg"/>
       <text x="74" y="281" class="sm">Prefill chunks piggyback on the decode batch; the tail of a prompt arrives over a few ticks instead of all at once.</text>
     </svg>
-    <figcaption><span class="fignum">Figure 11.</span> Top: an unchunked prefill monopolises an iteration and stalls every decode. Bottom: Sarathi-Serve packs prefill chunks and decode tokens into a fixed per-iteration token budget, so iteration time — and TPOT — stays flat while long prompts stream in. DeepSpeed-FastGen's Dynamic SplitFuse is the same shape with a different scheduling rule. <span class="cite"><a href="#ref-46">[46]</a> <a href="#ref-42">[42]</a></span></figcaption>
+    <figcaption><span class="fignum">Figure 11.</span> Top: an unchunked prefill monopolises an iteration and stalls every decode. Bottom: Sarathi-Serve packs prefill chunks and decode tokens into a fixed per-iteration token budget, so iteration time, and TPOT, stays flat while long prompts stream in. DeepSpeed-FastGen's Dynamic SplitFuse is the same shape with a different scheduling rule. <span class="cite"><a href="#ref-46">[46]</a> <a href="#ref-42">[42]</a></span></figcaption>
   </figure>
 
   <div class="callout good">
@@ -1063,12 +1061,12 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
     <p>Chunking adds scheduling complexity and slightly more iterations per prompt, and the optimal chunk size / budget is workload-dependent: too small and prefill efficiency drops, too large and decodes stall again.</p>
   </div>
 
-  <div class="src"><b>Sources —</b> <a href="#ref-46">[46] Sarathi-Serve</a> <a href="#ref-42">[42] DeepSpeed-FastGen</a></div>
+  <div class="src"><b>Sources</b> <a href="#ref-46">[46] Sarathi-Serve</a> <a href="#ref-42">[42] DeepSpeed-FastGen</a></div>
 </section>
 
 <!-- ============ SECTION 12 ============ -->
 <section class="step" id="s12">
-  <span class="sec-num">Section 12</span>
+  <span class="sec-num"><span class="sr-only">Section </span>12</span>
   <h2 class="step-title">Reusing work across requests: RadixAttention (SGLang)</h2>
   <div class="levers"><span class="lbl">Levers</span><span class="badge b-lat">Latency (TTFT)</span><span class="badge b-thru">Throughput</span><span class="badge b-mem">Memory</span></div>
   <p class="lede">Most production traffic shares prefixes: the same system prompt, few-shot examples, chat history, or self-consistency branches. Why recompute their KV? Keep cached KV in a radix tree over token sequences, share the nodes, and schedule to maximise reuse.</p>
@@ -1079,10 +1077,10 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
   <h3>The idea: the KV cache is a radix tree</h3>
   <ul>
     <li>Store cached KV as a <b>radix tree</b> over token sequences. Each node owns a token segment and its already-computed KV for every layer. Identical prefixes are one path; branching requests add new children.</li>
-    <li><b>Sharing.</b> A new request traverses the tree and reuses whatever prefix already exists — it only prefills the unmatched suffix. (Requires the KV blocks to be shareable, which paging enables, §10.)</li>
+    <li><b>Sharing.</b> A new request traverses the tree and reuses whatever prefix already exists; it only prefills the unmatched suffix. (Requires the KV blocks to be shareable, which paging enables, §10.)</li>
     <li><b>Cache-aware scheduling.</b> Order waiting requests to hit the tree (e.g. by longest matching prefix) before evicting.</li>
     <li><b>Eviction.</b> When the KV pool is full, evict least-recently-used leaves; node reference counts keep in-flight requests safe.</li>
-    <li><b>Bonus: compressed FSM.</b> For structured output (JSON schema, regex) SGLang jumps over linear stretches one token at a time less often, cutting constrained-decoding overhead. <span class="cite"><a href="#ref-40">[40]</a></span></li>
+    <li><b>Bonus: compressed FSM.</b> For structured output (JSON schema, regex) its compressed finite-state machine jumps over linear stretches of the constraint, advancing past many tokens at once instead of one at a time, which cuts constrained-decoding overhead. <span class="cite"><a href="#ref-40">[40]</a></span></li>
   </ul>
 
   <figure class="diagram">
@@ -1093,7 +1091,7 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
 
       <rect x="94" y="108" width="176" height="62" rx="8" class="bxg"/>
       <text x="182" y="128" text-anchor="middle" class="lbl">system prompt</text>
-      <text x="182" y="142" text-anchor="middle" class="sm">800 tokens — KV computed once</text>
+      <text x="182" y="142" text-anchor="middle" class="sm">800 tokens: KV computed once</text>
       <text x="182" y="156" text-anchor="middle" class="sm">shared by every request ✓</text>
 
       <rect x="304" y="40" width="150" height="46" rx="8" class="bxa"/>
@@ -1124,7 +1122,7 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
 
       <rect x="14" y="248" width="730" height="38" rx="8" class="bxg"/>
       <text x="28" y="266" class="lbl">Reported: SGLang pairs RadixAttention with cache-aware scheduling</text>
-      <text x="28" y="280" class="sm">and compressed finite-state machines — up to ~6× throughput on typical LM programs [40]</text>
+      <text x="28" y="280" class="sm">and compressed finite-state machines, up to ~6× throughput on typical LM programs [40]</text>
     </svg>
     <figcaption><span class="fignum">Figure 12.</span> The KV cache as a radix tree. Shared prefixes are computed once and reused (green); only the new suffix is prefilled (blue); unused leaves are evicted LRU-style. Scheduling requests with the longest matching prefix first turns cache state into a throughput win. <span class="cite"><a href="#ref-40">[40]</a></span></figcaption>
   </figure>
@@ -1134,11 +1132,11 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
     <p>System prompts, few-shot blocks, chat history, and self-consistency sampling (N completions from the same prompt) are all prefix-cache hits. This is now a standard feature (“automatic prefix caching”) in vLLM, SGLang and TensorRT-LLM, and is one of the biggest free wins in production because it reduces both TTFT and prefill GPU time. <span class="cite"><a href="#ref-40">[40]</a> <a href="#ref-52">[52]</a></span></p>
   </div>
 
-  <div class="src"><b>Sources —</b> <a href="#ref-40">[40] SGLang</a> <a href="#ref-52">[52] Inference Engines survey</a></div>
+  <div class="src"><b>Sources</b> <a href="#ref-40">[40] SGLang</a> <a href="#ref-52">[52] Inference Engines survey</a></div>
 </section>
 <!-- ============ SECTION 13 ============ -->
 <section class="step" id="s13">
-  <span class="sec-num">Section 13</span>
+  <span class="sec-num"><span class="sr-only">Section </span>13</span>
   <h2 class="step-title">Splitting prefill from decode: DistServe &amp; Mooncake</h2>
   <div class="levers"><span class="lbl">Levers</span><span class="badge b-thru">Throughput</span><span class="badge b-lat">Latency</span></div>
   <p class="lede">Prefill is compute-bound and bursty; decode is memory-bound and steady. On the same GPUs they interfere. Put them on separate pools, send the KV cache across, and optimise each phase for its own bottleneck.</p>
@@ -1147,7 +1145,7 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
   <p>When prefill and decode share a GPU (even with chunking, §11), a long prefill steals bandwidth and compute from the decodes running beside it. Worse, the two phases want opposite parallelism: prefill scales with compute per token (more FLOPs per second), decode with memory per token (more KV capacity, larger batch). No single instance layout is optimal for both. <span class="cite"><a href="#ref-43">[43]</a></span></p>
 
   <h3>The idea: disaggregate</h3>
-  <p>Run <b>prefill instances</b> and <b>decode instances</b> separately. A request is prefilled on the prefill pool, its KV cache is transferred over the network to a decode instance, and generation continues there. Now: prefill replicas are sized for compute, decode replicas for memory, and the scheduler routes each request where it is cheapest — subject to its TTFT/TPOT SLO. The metric to maximise is <b>goodput</b>: requests per second that still meet the SLO.</p>
+  <p>Run <b>prefill instances</b> and <b>decode instances</b> separately. A request is prefilled on the prefill pool, its KV cache is transferred over the network to a decode instance, and generation continues there. Now: prefill replicas are sized for compute, decode replicas for memory, and the scheduler routes each request where it is cheapest, subject to its TTFT/TPOT SLO. The metric to maximise is <b>goodput</b>: requests per second that still meet the SLO.</p>
 
   <figure class="diagram">
     <svg viewBox="0 0 760 300" role="img" aria-label="Left: coupled prefill and decode on the same GPUs interfere. Right: disaggregated prefill pool and decode pool connected by RDMA KV transfer, with a scheduler and a KV cache storage hierarchy.">
@@ -1222,8 +1220,8 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
 
   <h3>The two papers, in one line each</h3>
   <ul>
-    <li><b>DistServe</b> — the concept and the per-request SLO-aware scheduling: prefill and decode each get the parallelism strategy that suits them, and the scheduler decides which instance pair serves each request. <span class="cite"><a href="#ref-43">[43]</a></span></li>
-    <li><b>Mooncake</b> — pushes the idea to a whole cluster: prefill/decode disaggregation <em>plus</em> a KV-cache pool spread over GPU HBM, CPU DRAM and SSD, with cache-aware scheduling so requests that already have cached prefixes skip prefill entirely. <span class="cite"><a href="#ref-50">[50]</a></span></li>
+    <li><b>DistServe</b>: the concept and the per-request SLO-aware scheduling, where prefill and decode each get the parallelism strategy that suits them, and the scheduler decides which instance pair serves each request. <span class="cite"><a href="#ref-43">[43]</a></span></li>
+    <li><b>Mooncake</b> pushes the idea to a whole cluster: prefill/decode disaggregation <em>plus</em> a KV-cache pool spread over GPU HBM, CPU DRAM and SSD, with cache-aware scheduling so requests that already have cached prefixes skip prefill entirely. <span class="cite"><a href="#ref-50">[50]</a></span></li>
   </ul>
 
   <div class="callout warn">
@@ -1231,15 +1229,15 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
     <p>Disaggregation is a networking problem as much as a systems one: the KV cache must traverse RDMA fast enough to not become the bottleneck, and load imbalance between the two pools wastes capacity. It pays off at scale with mixed workloads; a single model on a single GPU gains little.</p>
   </div>
 
-  <div class="src"><b>Sources —</b> <a href="#ref-43">[43] DistServe</a> <a href="#ref-50">[50] Mooncake</a> <a href="#ref-52">[52] Inference Engines survey</a></div>
+  <div class="src"><b>Sources</b> <a href="#ref-43">[43] DistServe</a> <a href="#ref-50">[50] Mooncake</a> <a href="#ref-52">[52] Inference Engines survey</a></div>
 </section>
 
 <!-- ============ SECTION 14 ============ -->
 <section class="step" id="s14">
-  <span class="sec-num">Section 14</span>
+  <span class="sec-num"><span class="sr-only">Section </span>14</span>
   <h2 class="step-title">Load balancing &amp; migration: Llumnix</h2>
   <div class="levers"><span class="lbl">Levers</span><span class="badge b-thru">Throughput</span><span class="badge b-lat">Tail latency</span></div>
-  <p class="lede">Even with the best single-instance engine, a fleet of instances develops hot spots: long requests pile up on one box while another idles. Llumnix makes scheduling dynamic across instances and migrates live requests — KV cache included — to where the capacity is.</p>
+  <p class="lede">Even with the best single-instance engine, a fleet of instances develops hot spots: long requests pile up on one box while another idles. Llumnix makes scheduling dynamic across instances and migrates live requests, KV cache included, to where the capacity is.</p>
 
   <h3>What breaks</h3>
   <p>Day-long serving runs see skewed load: requests are long and unpredictable, so static placement and per-request arrival routing leave queues uneven, create head-of-line blocking inside an instance, and waste GPUs. <span class="cite"><a href="#ref-48">[48]</a></span></p>
@@ -1247,14 +1245,14 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
   <h3>The idea: migrate requests, not just route new ones</h3>
   <ul>
     <li>A global scheduler tracks per-instance load and memory, with a virtual-queue abstraction that lets it reorder and relocate requests.</li>
-    <li><b>Live migration</b>: move an in-flight request's KV cache (its paged blocks) to a less loaded instance and continue decoding there — a few pauses, not a restart.</li>
+    <li><b>Live migration</b>: move an in-flight request's KV cache (its paged blocks) to a less loaded instance and continue decoding there with a few pauses, not a restart.</li>
     <li><b>Memory-aware scheduling</b>: when an instance is near its KV pool limit, migrate or preempt to make room instead of rejecting work.</li>
   </ul>
 
   <figure class="diagram">
     <svg viewBox="0 0 760 260" role="img" aria-label="Llmix diagram: instance A is overloaded with a long queue while instance B is idle; a request and its KV blocks migrate from A to B.">
       <rect x="10" y="10" width="330" height="240" rx="10" class="bx" style="fill:var(--panel)"/>
-      <text x="26" y="34" class="t">Instance A — overloaded</text>
+      <text x="26" y="34" class="t">Instance A: overloaded</text>
       <rect x="26" y="48" width="150" height="34" rx="6" class="bxw"/>
       <text x="101" y="70" text-anchor="middle" class="sm">long request (64k ctx)</text>
       <rect x="182" y="48" width="140" height="34" rx="6" class="bxw"/>
@@ -1268,11 +1266,11 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
       <text x="26" y="184" class="sm">tail latency grows for every arriving request</text>
 
       <rect x="420" y="10" width="330" height="240" rx="10" class="bx" style="fill:var(--panel)"/>
-      <text x="436" y="34" class="t">Instance B — idle</text>
+      <text x="436" y="34" class="t">Instance B: idle</text>
       <rect x="436" y="48" width="120" height="34" rx="6" class="bx"/>
       <text x="496" y="70" text-anchor="middle" class="sm">empty queue</text>
       <rect x="436" y="96" width="296" height="40" rx="6" class="bxg"/>
-      <text x="584" y="114" text-anchor="middle" class="sm">free KV capacity — 60 GiB unused</text>
+      <text x="584" y="114" text-anchor="middle" class="sm">free KV capacity: 60 GiB unused</text>
       <text x="584" y="128" text-anchor="middle" class="sm">receive migrated requests here</text>
       <text x="436" y="166" class="sm">scheduler sees the imbalance</text>
       <text x="436" y="184" class="sm">and moves a live request B → A?</text>
@@ -1294,18 +1292,18 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
     <p>It is the multi-instance counterpart to continuous batching (§9) and paged KV (§10): the same primitives (paged blocks, per-step scheduling) make it possible to move work between GPUs mid-flight. Without paged KV, a live migration would mean copying a huge contiguous buffer.</p>
   </div>
 
-  <div class="src"><b>Sources —</b> <a href="#ref-48">[48] Llumnix</a> <a href="#ref-37">[37] PagedAttention (blocks)</a></div>
+  <div class="src"><b>Sources</b> <a href="#ref-48">[48] Llumnix</a> <a href="#ref-37">[37] PagedAttention (blocks)</a></div>
 </section>
 
 <!-- ============ SECTION 15 ============ -->
 <section class="step" id="s15">
-  <span class="sec-num">Section 15</span>
+  <span class="sec-num"><span class="sr-only">Section </span>15</span>
   <h2 class="step-title">Many adapters, one batch: Punica multi-LoRA</h2>
   <div class="levers"><span class="lbl">Levers</span><span class="badge b-thru">Throughput</span><span class="badge b-mem">Memory</span></div>
   <p class="lede">Fine-tuning gives each tenant its own LoRA adapter, but a single GPU has to serve many of them. Naively you batch per adapter and leave the GPU under-used; Punica batches requests from different adapters in one kernel (SGMV).</p>
 
   <h3>What breaks</h3>
-  <p>LoRA adds small low-rank matrices <code>B·A</code> to every projection, per adapter. Serving 100 adapters means 100 different weight updates. A batch containing requests from different adapters cannot use one dense GEMM — each request needs its own adapter's matrices; doing one adapter at a time serialises the batch. <span class="cite"><a href="#ref-38">[38]</a></span></p>
+  <p>LoRA adds small low-rank matrices <code>B·A</code> to every projection, per adapter. Serving 100 adapters means 100 different weight updates. A batch containing requests from different adapters cannot use one dense GEMM: each request needs its own adapter's matrices; doing one adapter at a time serialises the batch. <span class="cite"><a href="#ref-38">[38]</a></span></p>
 
   <h3>The idea: SGMV (Segmented Gather-Matmul-Vec)</h3>
   <ol>
@@ -1343,7 +1341,7 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
       <text x="338" y="105" text-anchor="middle" class="sm">C C (2)</text>
 
       <rect x="150" y="130" width="330" height="56" rx="8" class="bx" style="fill:var(--code)"/>
-      <text x="315" y="150" text-anchor="middle" class="lbl">SGMV kernel — one launch, batched per adapter</text>
+      <text x="315" y="150" text-anchor="middle" class="lbl">SGMV kernel: one launch, batched per adapter</text>
       <text x="315" y="166" text-anchor="middle" class="sm">for each adapter r:  y = x·W₀ + (x·A_r)·B_r</text>
       <text x="315" y="180" text-anchor="middle" class="sm">base weight W₀ shared; only tiny A_r, B_r differ per segment</text>
 
@@ -1370,7 +1368,7 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
       <text x="534" y="210" class="sm">over per-adapter serving [38]</text>
       <text x="534" y="226" class="sm">Now standard in vLLM, SGLang, TGI</text>
     </svg>
-    <figcaption><span class="fignum">Figure 15.</span> SGMV groups the batch by adapter, runs each adapter's low-rank matrices over its whole segment in one batched kernel, and scatters the result back — so a batch can mix tenants freely while every token still gets its own adapter. <span class="cite"><a href="#ref-38">[38]</a></span></figcaption>
+    <figcaption><span class="fignum">Figure 15.</span> SGMV groups the batch by adapter, runs each adapter's low-rank matrices over its whole segment in one batched kernel, and scatters the result back, so a batch can mix tenants freely while every token still gets its own adapter. <span class="cite"><a href="#ref-38">[38]</a></span></figcaption>
   </figure>
 
   <div class="callout idea">
@@ -1378,21 +1376,21 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
     <p>Punica's grouping is the same pattern as selective batching (§9) and paged KV (§10): the scheduler decides <em>what</em> is in the batch, and a specialised kernel makes that mixed batch efficient. Modern engines ship “multi-LoRA served in one batch” as a production feature. <span class="cite"><a href="#ref-38">[38]</a> <a href="#ref-52">[52]</a></span></p>
   </div>
 
-  <div class="src"><b>Sources —</b> <a href="#ref-38">[38] Punica</a> <a href="#ref-52">[52] Inference Engines survey</a></div>
+  <div class="src"><b>Sources</b> <a href="#ref-38">[38] Punica</a> <a href="#ref-52">[52] Inference Engines survey</a></div>
 </section>
 
 <!-- ============ SECTION 16 ============ -->
 <section class="step" id="s16">
-  <span class="sec-num">Section 16</span>
+  <span class="sec-num"><span class="sr-only">Section </span>16</span>
   <h2 class="step-title">Many GPUs, one model: partitioning &amp; statistical multiplexing</h2>
   <div class="levers"><span class="lbl">Levers</span><span class="badge b-mem">Memory</span><span class="badge b-thru">Throughput</span><span class="badge b-lat">Latency</span></div>
-  <p class="lede">A model that doesn't fit on one GPU — or a fleet that must serve many models — raises a placement question: split a model across GPUs (tensor/pipeline parallelism), replicate it (data parallelism), or pack many models per GPU (statistical multiplexing).</p>
+  <p class="lede">A model that doesn't fit on one GPU, or a fleet that must serve many models, raises a placement question: split a model across GPUs (tensor/pipeline parallelism), replicate it (data parallelism), or pack many models per GPU (statistical multiplexing).</p>
 
   <h3>The idea: three ways to use more than one GPU</h3>
   <table class="tbl">
     <thead><tr><th>Strategy</th><th>What is split</th><th>Communication cost</th><th>Best for</th></tr></thead>
     <tbody>
-      <tr><td>Data parallel (replicas)</td><td>Requests — full model per GPU</td><td>None during decode</td><td>Throughput when the model fits</td></tr>
+      <tr><td>Data parallel (replicas)</td><td>Requests, full model per GPU</td><td>None during decode</td><td>Throughput when the model fits</td></tr>
       <tr><td>Tensor parallel</td><td>Each layer's matrices split across GPUs</td><td>All-reduce per layer, every step</td><td>Latency when the model doesn't fit; memory-bound decode</td></tr>
       <tr><td>Pipeline parallel</td><td>Blocks of layers on different GPUs</td><td>Activations between stages; pipeline bubbles</td><td>Very large models, throughput with many requests</td></tr>
     </tbody>
@@ -1400,7 +1398,7 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
 
   <p><b>Efficiently Scaling Transformer Inference</b> analyses which partitioning is right: decode is so memory-bandwidth-bound that sharding weights across GPUs lets each chip read only its slice (cutting latency), while prefill/long-context wants activation and KV sharding. The paper gives a cost model for latency-optimal vs throughput-optimal serving and reports large latency wins at equal cost. <span class="cite"><a href="#ref-30">[30]</a></span></p>
 
-  <p><b>AlpaServe</b> goes one level up: serving <em>many</em> models on a cluster with SLOs. Statistical multiplexing means several models share the same GPUs, and model parallelism is used to pack them flexibly — an ILP places models/replicas so that SLOs are met with fewer GPUs. The insight: requests for different models arrive independently, so mixing them on one GPU smooths the load. <span class="cite"><a href="#ref-34">[34]</a></span></p>
+  <p><b>AlpaServe</b> goes one level up: serving <em>many</em> models on a cluster with SLOs. Statistical multiplexing means several models share the same GPUs, and model parallelism is used to pack them flexibly: an ILP places models/replicas so that SLOs are met with fewer GPUs. The insight: requests for different models arrive independently, so mixing them on one GPU smooths the load. <span class="cite"><a href="#ref-34">[34]</a></span></p>
 
   <figure class="diagram">
     <svg viewBox="0 0 760 280" role="img" aria-label="Four ways to use multiple GPUs: data parallel replicas, tensor parallel splitting each layer, pipeline parallel splitting layers by stage, and statistical multiplexing packing multiple models onto shared GPUs.">
@@ -1440,7 +1438,7 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
 
       <!-- cost model strip -->
       <rect x="10" y="150" width="740" height="118" rx="10" class="bx" style="fill:var(--panel)"/>
-      <text x="26" y="172" class="t">Choosing a strategy — the governing rule</text>
+      <text x="26" y="172" class="t">Choosing a strategy: the governing rule</text>
       <text x="26" y="194" class="sm">• Decode is memory-bandwidth bound → splitting a model's weights across GPUs divides the bytes each chip reads.</text>
       <text x="26" y="212" class="sm">• Prefill is compute-bound → sharding activations/long-context KV spreads the work.</text>
       <text x="26" y="230" class="sm">• Tensor parallelism pays an all-reduce every layer: fine within one node (NVLink), expensive across nodes.</text>
@@ -1456,28 +1454,28 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
     <div class="chips"><span class="chip">continuous batching</span><span class="chip">paged KV + CoW</span><span class="chip">chunked prefill</span><span class="chip">radix prefix cache</span><span class="chip">disaggregated pools</span><span class="chip">live migration</span><span class="chip">SGMV multi-LoRA</span><span class="chip">TP/PP/DP + multiplexing</span></div>
   </div>
 
-  <div class="src"><b>Sources —</b> <a href="#ref-30">[30] Efficiently Scaling Transformer Inference</a> <a href="#ref-34">[34] AlpaServe</a></div>
+  <div class="src"><b>Sources</b> <a href="#ref-30">[30] Efficiently Scaling Transformer Inference</a> <a href="#ref-34">[34] AlpaServe</a></div>
 </section>
 <div class="part-head">
   <div class="kicker">Part IV · When the hardware is small</div>
   <h2>Inference on a consumer GPU, CPU or phone</h2>
-  <p>The same first principles — bytes and bandwidth — apply on small machines, but the hierarchy changes: VRAM is tiny, flash storage is big but slow, and the CPU has to help. Three systems show the trade-offs.</p>
+  <p>The same first principles (bytes and bandwidth) apply on small machines, but the hierarchy changes: VRAM is tiny, flash storage is big but slow, and the CPU has to help. Three systems show the trade-offs.</p>
 </div>
 
 <!-- ============ SECTION 17 ============ -->
 <section class="step" id="s17">
-  <span class="sec-num">Section 17</span>
+  <span class="sec-num"><span class="sr-only">Section </span>17</span>
   <h2 class="step-title">Offloading, sparsity and flash: FlexGen, PowerInfer, LLM in a flash</h2>
   <div class="levers"><span class="lbl">Levers</span><span class="badge b-mem">Memory</span><span class="badge b-thru">Throughput</span><span class="badge b-lat">Latency</span></div>
-  <p class="lede">If the model doesn't fit in GPU memory, where do the weights live, and which parts do you actually need for the next token? All three systems answer that question differently — and all three exploit that decode touches only a sliver of the model at a time.</p>
+  <p class="lede">If the model doesn't fit in GPU memory, where do the weights live, and which parts do you actually need for the next token? All three systems answer that question differently, and all three exploit that decode touches only a sliver of the model at a time.</p>
 
-  <h3>FlexGen — offload everything, schedule the I/O</h3>
+  <h3>FlexGen: offload everything, schedule the I/O</h3>
   <p>For throughput-oriented workloads, don't try to fit the model on the GPU. Keep weights and KV cache on CPU DRAM and SSD, stream only the tiles needed into GPU memory, and use a linear-programming scheduler to decide which tensors live where and when. FlexGen reported orders-of-magnitude throughput improvements for large models on a single small GPU versus naive offloading. <span class="cite"><a href="#ref-35">[35]</a></span></p>
 
-  <h3>PowerInfer — activation sparsity, hot and cold neurons</h3>
+  <h3>PowerInfer: activation sparsity, hot and cold neurons</h3>
   <p>LLM MLP activations are sparse: a small fraction of “hot” neurons fire for most tokens; most are “cold”. PowerInfer keeps hot neurons and their weights on the GPU, puts cold neurons on the CPU, and uses an online predictor on the previous layer's output to anticipate which cold neurons the next token needs. It reported large speedups on a consumer GPU versus CPU-offload baselines (llama.cpp), by moving only the parts that actually fire. <span class="cite"><a href="#ref-41">[41]</a></span></p>
 
-  <h3>LLM in a flash — stream from flash storage</h3>
+  <h3>LLM in a flash: stream from flash storage</h3>
   <p>Smartphone-class devices have gigabytes of flash storage, but naive reading of a 7B model per token is far too slow. Two observations: consecutive tokens tend to activate overlapping MLP rows, so load a <em>window</em> of rows and reuse it (windowed loading); and the next layer's active rows can be predicted from the current layer's hidden state (selective loading). Combined with low-bit quantization, this makes interactive generation feasible where weights do not fit in RAM. <span class="cite"><a href="#ref-39">[39]</a></span></p>
 
   <figure class="diagram">
@@ -1555,7 +1553,7 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
     <p>Offloading trades latency for capacity and throughput. If the goal is interactive latency on a big GPU, these techniques are not the answer; if the goal is to run a model that wouldn't otherwise run, they are the whole game. The first-principles rule is unchanged: count bytes and compare with the bandwidth of whatever tier they live in.</p>
   </div>
 
-  <div class="src"><b>Sources —</b> <a href="#ref-35">[35] FlexGen</a> <a href="#ref-41">[41] PowerInfer</a> <a href="#ref-39">[39] LLM in a flash</a></div>
+  <div class="src"><b>Sources</b> <a href="#ref-35">[35] FlexGen</a> <a href="#ref-41">[41] PowerInfer</a> <a href="#ref-39">[39] LLM in a flash</a></div>
 </section>
 
 <div class="part-head">
@@ -1566,7 +1564,7 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
 
 <!-- ============ SECTION 18 ============ -->
 <section class="step" id="s18">
-  <span class="sec-num">Section 18</span>
+  <span class="sec-num"><span class="sr-only">Section </span>18</span>
   <h2 class="step-title">The reference serving stack</h2>
   <p class="lede">Read top to bottom: requests and SLOs, the cluster scheduler, the per-instance engine that runs the batching and memory tricks, the kernels and number formats, and finally the hardware memory hierarchy everything is fighting over.</p>
 
@@ -1628,7 +1626,7 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
     <figcaption><span class="fignum">Figure 18.</span> The whole book in one picture. Each optimization sits at the layer where its bottleneck lives: scheduling fixes <em>when</em> work runs, kernels fix <em>how</em> it runs, numerics fix <em>what</em> it moves, and the memory hierarchy is the ultimate constraint.</figcaption>
   </figure>
 
-  <h3>Scorecard — what each step changed</h3>
+  <h3>Scorecard: what each step changed</h3>
   <table class="tbl">
     <thead><tr><th>Step</th><th>Before</th><th>After</th><th>Reported effect (in the paper)</th></tr></thead>
     <tbody>
@@ -1646,37 +1644,37 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
       <tr><td>Offloading <a href="#s17">§17</a></td><td>doesn't fit on the GPU</td><td>tiered weights/KV, sparsity</td><td>FlexGen ~100× over offload baseline; PowerInfer ~11× <span class="cite"><a href="#ref-35">[35]</a> <a href="#ref-41">[41]</a></span></td></tr>
     </tbody>
   </table>
-  <p class="sm" style="font-family:var(--sans);font-size:12.5px;color:var(--muted)">Figures are the headline numbers reported by each paper on its own setup and baselines — they do not compose multiplicatively and are not a single controlled experiment. Use them as orders of magnitude for which lever moves what.</p>
+  <p class="tbl-note">Figures are the headline numbers reported by each paper on its own setup and baselines. They do not compose multiplicatively and are not a single controlled experiment. Use them as orders of magnitude for which lever moves what.</p>
 </section>
 <!-- ============ SECTION 19 ============ -->
 <section class="step" id="s19">
-  <span class="sec-num">Section 19</span>
+  <span class="sec-num"><span class="sr-only">Section </span>19</span>
   <h2 class="step-title">Quick-refresh cheat sheet</h2>
   <p class="lede">For when you know the story and just need the one-line intuition, the formula, or the name of the paper. Every card links back to the section that explains it.</p>
 
-  <h3>21 cards — the whole book in one screen</h3>
+  <h3>21 entries: the whole book on one screen</h3>
   <div class="cards">
-    <div class="card"><h5><a href="#s2">Prefill vs decode</a></h5><p>Prefill: whole prompt in parallel, compute-bound, sets TTFT. Decode: one token per pass, memory-bandwidth-bound, sets TPOT.</p></div>
-    <div class="card"><h5><a href="#s3">KV cache</a></h5><p>Store K and V per layer per token: 2·L·H<sub>kv</sub>·d<sub>head</sub>·b bytes. Grows linearly with context × concurrency.</p></div>
-    <div class="card"><h5><a href="#s4">Arithmetic intensity</a></h5><p>FLOPs ÷ bytes moved. H100 ridge ≈ 295 FLOP/byte. Batch-1 decode is ~1 → deep on the memory roof.</p></div>
-    <div class="card"><h5><a href="#s4">Roofline</a></h5><p>Memory roof then compute roof. Move right (batching) or up (fewer bytes: quantization, FlashAttention).</p></div>
-    <div class="card"><h5><a href="#s5">FlashAttention</a></h5><p>Tile Q, K, V in SRAM; online softmax (running max m, sum l); never materialise N×N. O(N) traffic, exact.</p></div>
-    <div class="card"><h5><a href="#s5">FA-3 &amp; FlashInfer</a></h5><p>Hopper kernels with TMA/WGMMA/FP8; FlashInfer is the inference kernel library for paged, prefix and tree attention.</p></div>
-    <div class="card"><h5><a href="#s6">RoPE</a></h5><p>Rotate q, k pairs by pos·θᵢ; dot product sees only (m − n). K is stored rotated, so it is KV-cache friendly.</p></div>
-    <div class="card"><h5><a href="#s7">SmoothQuant</a></h5><p>Activation outliers are the enemy: per-channel scale moves them into weights → W8A8 INT8.</p></div>
-    <div class="card"><h5><a href="#s7">GPTQ</a></h5><p>Quantize columns one at a time and compensate the rest with Hessian info. 3–4 bit weight-only.</p></div>
-    <div class="card"><h5><a href="#s7">AWQ</a></h5><p>~1% of weights are salient; scale them using activation magnitudes → W4A16, ~3× faster.</p></div>
-    <div class="card"><h5><a href="#s8">Speculative decoding</a></h5><p>Draft γ tokens cheaply, verify in one target pass. Accept with min(1, p/q); corrected residual on reject. Lossless.</p></div>
-    <div class="card"><h5><a href="#s8">Medusa / EAGLE</a></h5><p>Drafts from extra heads, or from a feature-level autoregressive head; EAGLE-2 adapts the draft tree to context.</p></div>
-    <div class="card"><h5><a href="#s9">Continuous batching</a></h5><p>Schedule every iteration, not every batch: finished leave, waiting join; selective batching for prefill vs decode shapes.</p></div>
-    <div class="card"><h5><a href="#s10">PagedAttention</a></h5><p>KV in 16-token blocks + block table; allocate on demand; copy-on-write share; ≤ one wasted block per sequence.</p></div>
-    <div class="card"><h5><a href="#s10">vAttention</a></h5><p>Keep KV logically contiguous with CUDA virtual memory; dynamic allocation without paged attention kernels.</p></div>
-    <div class="card"><h5><a href="#s11">Chunked prefill</a></h5><p>Split prompts into chunks; fixed token budget per iteration mixing chunks and decodes → no TPOT stalls.</p></div>
-    <div class="card"><h5><a href="#s12">RadixAttention</a></h5><p>KV cache as a radix tree over prefixes; reuse shared prompt history; LRU eviction; cache-aware scheduling.</p></div>
-    <div class="card"><h5><a href="#s13">Disaggregation</a></h5><p>Separate prefill and decode pools, pass KV over RDMA; route by SLO to maximise goodput.</p></div>
-    <div class="card"><h5><a href="#s14">Llumnix</a></h5><p>Cross-instance dynamic scheduler; migrate live requests with their KV blocks to fix hot spots.</p></div>
-    <div class="card"><h5><a href="#s15">Punica</a></h5><p>SGMV: gather tokens by LoRA adapter, one batched matmul per adapter segment, scatter back — one kernel.</p></div>
-    <div class="card"><h5><a href="#s17">Offloading</a></h5><p>FlexGen (tiered, LP-scheduled), PowerInfer (hot/cold neurons), LLM in a flash (windowed/selective row loading).</p></div>
+    <div class="card"><h4><a href="#s2">Prefill vs decode</a></h4><p>Prefill: whole prompt in parallel, compute-bound, sets TTFT. Decode: one token per pass, memory-bandwidth-bound, sets TPOT.</p></div>
+    <div class="card"><h4><a href="#s3">KV cache</a></h4><p>Store K and V per layer per token: 2·L·H<sub>kv</sub>·d<sub>head</sub>·b bytes. Grows linearly with context × concurrency.</p></div>
+    <div class="card"><h4><a href="#s4">Arithmetic intensity</a></h4><p>FLOPs ÷ bytes moved. H100 ridge ≈ 295 FLOP/byte. Batch-1 decode is ~1 → deep on the memory roof.</p></div>
+    <div class="card"><h4><a href="#s4">Roofline</a></h4><p>Memory roof then compute roof. Move right (batching) or up (fewer bytes: quantization, FlashAttention).</p></div>
+    <div class="card"><h4><a href="#s5">FlashAttention</a></h4><p>Tile Q, K, V in SRAM; online softmax (running max m, sum l); never materialise N×N. O(N) traffic, exact.</p></div>
+    <div class="card"><h4><a href="#s5">FA-3 &amp; FlashInfer</a></h4><p>Hopper kernels with TMA/WGMMA/FP8; FlashInfer is the inference kernel library for paged, prefix and tree attention.</p></div>
+    <div class="card"><h4><a href="#s6">RoPE</a></h4><p>Rotate q, k pairs by pos·θᵢ; dot product sees only (m − n). K is stored rotated, so it is KV-cache friendly.</p></div>
+    <div class="card"><h4><a href="#s7">SmoothQuant</a></h4><p>Activation outliers are the enemy: per-channel scale moves them into weights → W8A8 INT8.</p></div>
+    <div class="card"><h4><a href="#s7">GPTQ</a></h4><p>Quantize columns one at a time and compensate the rest with Hessian info. 3–4 bit weight-only.</p></div>
+    <div class="card"><h4><a href="#s7">AWQ</a></h4><p>~1% of weights are salient; scale them using activation magnitudes → W4A16, ~3× faster.</p></div>
+    <div class="card"><h4><a href="#s8">Speculative decoding</a></h4><p>Draft γ tokens cheaply, verify in one target pass. Accept with min(1, p/q); corrected residual on reject. Lossless.</p></div>
+    <div class="card"><h4><a href="#s8">Medusa / EAGLE</a></h4><p>Drafts from extra heads, or from a feature-level autoregressive head; EAGLE-2 adapts the draft tree to context.</p></div>
+    <div class="card"><h4><a href="#s9">Continuous batching</a></h4><p>Schedule every iteration, not every batch: finished leave, waiting join; selective batching for prefill vs decode shapes.</p></div>
+    <div class="card"><h4><a href="#s10">PagedAttention</a></h4><p>KV in 16-token blocks + block table; allocate on demand; copy-on-write share; ≤ one wasted block per sequence.</p></div>
+    <div class="card"><h4><a href="#s10">vAttention</a></h4><p>Keep KV logically contiguous with CUDA virtual memory; dynamic allocation without paged attention kernels.</p></div>
+    <div class="card"><h4><a href="#s11">Chunked prefill</a></h4><p>Split prompts into chunks; fixed token budget per iteration mixing chunks and decodes → no TPOT stalls.</p></div>
+    <div class="card"><h4><a href="#s12">RadixAttention</a></h4><p>KV cache as a radix tree over prefixes; reuse shared prompt history; LRU eviction; cache-aware scheduling.</p></div>
+    <div class="card"><h4><a href="#s13">Disaggregation</a></h4><p>Separate prefill and decode pools, pass KV over RDMA; route by SLO to maximise goodput.</p></div>
+    <div class="card"><h4><a href="#s14">Llumnix</a></h4><p>Cross-instance dynamic scheduler; migrate live requests with their KV blocks to fix hot spots.</p></div>
+    <div class="card"><h4><a href="#s15">Punica</a></h4><p>SGMV: gather tokens by LoRA adapter, one batched matmul per adapter segment, scatter back in one kernel.</p></div>
+    <div class="card"><h4><a href="#s17">Offloading</a></h4><p>FlexGen (tiered, LP-scheduled), PowerInfer (hot/cold neurons), LLM in a flash (windowed/selective row loading).</p></div>
   </div>
 
   <h3>Formula sheet</h3>
@@ -1689,7 +1687,7 @@ decode step time                 ≈ (weight bytes + KV read) ÷ HBM bandwidth
 arithmetic intensity            = FLOPs ÷ bytes moved
 speculative expected accepts     = (1 − α^(γ+1)) / (1 − α)   for acceptance α, draft length γ</div>
 
-  <h3>Decision guide — “my problem is X, which move?”</h3>
+  <h3>Decision guide: “my problem is X, which move?”</h3>
   <table class="tbl">
     <thead><tr><th>Symptom</th><th>Move</th><th>Sections</th></tr></thead>
     <tbody>
@@ -1708,9 +1706,9 @@ speculative expected accepts     = (1 − α^(γ+1)) / (1 − α)   for acceptan
 
 <!-- ============ SECTION 20 ============ -->
 <section class="step" id="s20">
-  <span class="sec-num">Section 20</span>
+  <span class="sec-num"><span class="sr-only">Section </span>20</span>
   <h2 class="step-title">Beyond serving: the rest of the collection</h2>
-  <p class="lede">The book above follows the serving thread because that is where most of these papers cluster. The other threads in the collection — model-level methods, data, speech, vision, ML engineering — are mapped here with the same citation numbers.</p>
+  <p class="lede">The book above follows the serving thread because that is where most of these papers cluster. The other threads in the collection (model-level methods, data, speech, vision, ML engineering) are mapped here with the same citation numbers.</p>
 
   <h3>Model &amp; LLM methods</h3>
   <table class="tbl">
@@ -1721,7 +1719,7 @@ speculative expected accepts     = (1 − α^(γ+1)) / (1 − α)   for acceptan
       <tr><td><a href="#ref-5">Poisoning [5]</a></td><td>A near-constant ~250 poisoned documents can backdoor LLMs regardless of size</td><td>Security &amp; data-integrity risk in the serving stack</td></tr>
       <tr><td><a href="#ref-6">TRM [6]</a></td><td>Tiny recursive reasoning model (7M) beats much larger ones on some reasoning tasks</td><td>Architecture alternative to scale</td></tr>
       <tr><td><a href="#ref-7">LLaDA [7]</a></td><td>Large language diffusion model as an alternative to autoregressive generation</td><td>If generation is not sequential, the whole KV/compute trade-off changes</td></tr>
-      <tr><td><a href="#ref-25">Verbalized Sampling [25]</a></td><td>Ask the model to verbalize a distribution and sample from it — reduces mode collapse</td><td>Prompting/sampling lever, complements <a href="#s8">§8</a> decoding talk</td></tr>
+      <tr><td><a href="#ref-25">Verbalized Sampling [25]</a></td><td>Ask the model to verbalize a distribution and sample from it, reducing mode collapse</td><td>Prompting/sampling lever, complements <a href="#s8">§8</a> decoding talk</td></tr>
     </tbody>
   </table>
 
@@ -1742,7 +1740,7 @@ speculative expected accepts     = (1 − α^(γ+1)) / (1 − α)   for acceptan
       <tr><td><a href="#ref-9">CTC intermediate predictions [9]</a></td><td>Relax the conditional independence assumption in CTC-based ASR</td></tr>
       <tr><td><a href="#ref-10">Hybrid CTC/attention [10]</a></td><td>End-to-end ASR combining CTC and attention decoding</td></tr>
       <tr><td><a href="#ref-11">Neural TTS survey [11]</a></td><td>History and landscape of neural speech synthesis</td></tr>
-      <tr><td><a href="#ref-12">FastSpeech 2 [12]</a></td><td>Non-autoregressive TTS — fast and high quality</td></tr>
+      <tr><td><a href="#ref-12">FastSpeech 2 [12]</a></td><td>Non-autoregressive TTS: fast and high quality</td></tr>
     </tbody>
   </table>
 
@@ -1756,7 +1754,7 @@ speculative expected accepts     = (1 − α^(γ+1)) / (1 − α)   for acceptan
       <tr><td><a href="#ref-16">SwinIR [16]</a></td><td>Image restoration with Swin Transformer</td></tr>
       <tr><td><a href="#ref-17">Super-resolution survey [17]</a></td><td>Deep learning for image super-resolution</td></tr>
       <tr><td><a href="#ref-18">TTSR [18]</a></td><td>Texture Transformer network for super-resolution</td></tr>
-      <tr><td><a href="#ref-19">SRGAN [19]</a></td><td>GAN for photo-realistic 4× upscaling — perceptual loss</td></tr>
+      <tr><td><a href="#ref-19">SRGAN [19]</a></td><td>GAN for photo-realistic 4× upscaling with perceptual loss</td></tr>
       <tr><td><a href="#ref-20">FSRCNN [20]</a></td><td>Accelerating SRCNN with a deconvolutional last layer (~40× faster)</td></tr>
       <tr><td><a href="#ref-21">SRCNN [21]</a></td><td>The original deep CNN for single-image super-resolution</td></tr>
       <tr><td><a href="#ref-22">DiT [22]</a></td><td>Diffusion model with Transformer backbone on latent patches</td></tr>
@@ -1769,14 +1767,14 @@ speculative expected accepts     = (1 − α^(γ+1)) / (1 − α)   for acceptan
   <table class="tbl">
     <thead><tr><th>Paper</th><th>Idea in one line</th></tr></thead>
     <tbody>
-      <tr><td><a href="#ref-53">Looper [53]</a></td><td>End-to-end ML platform for product decisions — the engineering layer above models</td></tr>
+      <tr><td><a href="#ref-53">Looper [53]</a></td><td>End-to-end ML platform for product decisions: the engineering layer above models</td></tr>
       <tr><td><a href="#ref-52">Inference-engine survey [52]</a></td><td>Survey of LLM serving engines and their optimization techniques</td></tr>
     </tbody>
   </table>
 </section>
 <!-- ============ SECTION 21 ============ -->
 <section class="step" id="s21">
-  <span class="sec-num">Section 21</span>
+  <span class="sec-num"><span class="sr-only">Section </span>21</span>
   <h2 class="step-title">References</h2>
   <p class="lede">All 53 papers in the collection. Numbers are identical to the citation markers used above and follow the order of the collection’s README. Links go to arXiv or the publisher.</p>
   <ol class="refs">
@@ -1837,15 +1835,16 @@ speculative expected accepts     = (1 − α^(γ+1)) / (1 − α)   for acceptan
 </section>
 
 <footer>
-  <p><strong>How LLMs Actually Get Fast</strong> — a study companion compiled from the 53 papers in <a href="https://github.com/d1pankarmedhi/ai-papers">d1pankarmedhi/ai-papers</a>. 18 SVG figures; 21 sections; no external dependencies, works offline.</p>
-  <p>Every number is either arithmetic on the running example (Llama-3-8B on one H100) or a headline result reported in the cited paper on that paper’s own setup — not a controlled comparison between methods. If a figure is wrong, fix it in <code>docs/index.html</code> and the README stays the source of truth for the paper list.</p>
+  <p><strong>How LLMs Actually Get Fast</strong>: a study companion compiled from the 53 papers in <a href="https://github.com/d1pankarmedhi/ai-papers">d1pankarmedhi/ai-papers</a>. 18 SVG figures, 21 sections, no external dependencies, works offline.</p>
+  <p>Every number is either arithmetic on the running example (Llama-3-8B on one H100) or a headline result reported in the cited paper on that paper’s own setup, not a controlled comparison between methods. If a figure is wrong, fix it in <code>docs/index.html</code>; the README stays the source of truth for the paper list.</p>
   <p><a href="#s1">Back to the top</a> · <a href="#s19">Cheat sheet</a> · <a href="#s21">References</a></p>
 </footer>
 
 </main>
 </div>
 
-<button id="totop" aria-label="Back to top" title="Back to top">↑</button>
+<button id="totop" type="button" aria-label="Back to top" title="Back to top"><span aria-hidden="true">↑</span></button>
 <script src="assets/app.js"></script>
 </body>
 </html>
+
