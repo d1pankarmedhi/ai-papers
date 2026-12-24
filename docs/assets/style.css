@@ -459,6 +459,51 @@ figcaption {
 figcaption b { color: var(--ink2); }
 .fignum { font-weight: 700; color: var(--ink); }
 
+/* ---------- diagram walkthrough player ---------- */
+.fig-player {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 12px;
+  font-family: var(--sans);
+}
+.fig-player button {
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+.fig-player button:hover { border-color: var(--control); }
+.fig-player button[aria-disabled="true"] { opacity: .45; cursor: default; }
+.fig-player button[aria-disabled="true"]:hover { border-color: var(--rule-strong); }
+.fig-play { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); min-width: 68px; }
+.fig-play:hover { border-color: var(--accent); }
+.fig-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-left: auto; }
+.fig-note {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink2);
+  max-width: 76ch;
+  min-height: 4.6em;
+}
+@media (max-width: 760px) {
+  .fig-player button { min-height: 44px; }
+  .fig-note { min-height: 7.6em; }
+}
+@media print {
+  .fig-player { display: none; }
+}
+
 /* ---------- diagram primitives (unchanged class names, retuned colours) ---------- */
 svg text { font-family: var(--sans); fill: var(--ink); }
 svg .lbl { font-size: 11px; fill: var(--ink); }
