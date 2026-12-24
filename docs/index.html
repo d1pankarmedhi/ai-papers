@@ -272,19 +272,19 @@ Llama-3-70B : 2 × 80 × 8 × 128 × 2 B = 327,680 B = <b>320 KiB / token</b></d
       <text x="265" y="187" class="lbl">2.5 GiB</text>
 
       <!-- weights bar for contrast -->
-      <text x="10" y="232" class="lbl">8B weights (fp16)</text>
-      <rect x="150" y="218" width="600" height="20" rx="3" class="bx" style="opacity:.55"/>
-      <text x="10" y="246" class="sm">(16 GiB → clipped; the point: KV is small per request, huge in aggregate)</text>
+      <text x="10" y="258" class="lbl">8B weights (fp16)</text>
+      <rect x="150" y="244" width="590" height="20" rx="3" class="bx" style="opacity:.55"/>
+      <text x="10" y="282" class="sm">(16 GiB → clipped; the point: KV is small per request, huge in aggregate)</text>
 
       <!-- pool annotation -->
-      <rect x="480" y="88" width="270" height="66" rx="8" class="bxg"/>
-      <text x="494" y="108" class="t">80 GB GPU, 16 GB weights</text>
-      <text x="494" y="124" class="lbl">≈ 60 GiB left for KV</text>
-      <text x="494" y="140" class="lbl">→ ≈ 120 concurrent 4k-token requests</text>
+      <rect x="478" y="88" width="270" height="66" rx="8" class="bxg"/>
+      <text x="492" y="108" class="t">80 GB GPU, 16 GB weights</text>
+      <text x="492" y="124" class="lbl">≈ 60 GiB left for KV</text>
+      <text x="492" y="140" class="lbl">→ ≈ 120 concurrent 4k-token requests</text>
 
-      <text x="480" y="196" class="t">but only if memory is packed</text>
-      <text x="480" y="212" class="sm">naive pre-allocation + fragmentation</text>
-      <text x="480" y="226" class="sm">can waste 60–80% of that pool → §10</text>
+      <text x="478" y="182" class="t">but only if memory is packed</text>
+      <text x="478" y="198" class="sm">naive pre-allocation + fragmentation</text>
+      <text x="478" y="212" class="sm">can waste 60–80% of that pool → §10</text>
     </svg>
     <figcaption><span class="fignum">Figure 3.</span> One request's KV cache is modest (0.5–4 GiB); <em>many concurrent requests</em> make it the dominant memory consumer. That is why the KV cache allocator (PagedAttention, §10) is the heart of a serving engine. <span class="cite"><a href="#ref-37">[37]</a></span></figcaption>
   </figure>
@@ -314,51 +314,54 @@ H100: 989 TFLOP/s ÷ 3.35 TB/s ≈ <b>295 FLOP/byte</b></div>
     <svg viewBox="0 0 760 330" role="img" aria-label="Log-log roofline plot: memory-bound diagonal roof and compute-bound flat roof meeting at the ridge point of 295 FLOP per byte; decode batch 1 sits far below on the memory roof, batching moves right toward the ridge, prefill sits at the compute roof.">
       <!-- axes -->
       <path d="M90 290 V36" class="axis"/>
-      <path d="M90 290 H706" class="axis"/>
+      <path d="M90 290 H700" class="axis"/>
       <text x="16" y="40" class="sm">TFLOP/s</text>
-      <text x="640" y="318" class="sm">FLOP / byte (log)</text>
+      <text x="700" y="320" text-anchor="end" class="sm">FLOP / byte (log)</text>
 
       <!-- gridlines -->
-      <line x1="90" y1="290" x2="690" y2="290" class="grid"/>
-      <line x1="90" y1="206" x2="690" y2="206" class="grid"/>
-      <line x1="90" y1="123" x2="690" y2="123" class="grid"/>
-      <line x1="90" y1="40"  x2="690" y2="40"  class="grid"/>
+      <line x1="90" y1="290" x2="700" y2="290" class="grid"/>
+      <line x1="90" y1="207" x2="700" y2="207" class="grid"/>
+      <line x1="90" y1="123" x2="700" y2="123" class="grid"/>
+      <line x1="90" y1="40"  x2="700" y2="40"  class="grid"/>
       <text x="82" y="294" text-anchor="end" class="sm">1</text>
-      <text x="82" y="210" text-anchor="end" class="sm">10</text>
+      <text x="82" y="211" text-anchor="end" class="sm">10</text>
       <text x="82" y="127" text-anchor="end" class="sm">100</text>
       <text x="82" y="44"  text-anchor="end" class="sm">1000</text>
 
-      <!-- tick labels -->
+      <!-- x ticks -->
       <text x="90"  y="306" class="sm" text-anchor="middle">1</text>
-      <text x="290" y="306" class="sm" text-anchor="middle">10</text>
-      <text x="490" y="306" class="sm" text-anchor="middle">100</text>
-      <text x="690" y="306" class="sm" text-anchor="middle">1000</text>
+      <text x="265" y="306" class="sm" text-anchor="middle">10</text>
+      <text x="441" y="306" class="sm" text-anchor="middle">100</text>
+      <text x="616" y="306" class="sm" text-anchor="middle">1000</text>
+      <text x="700" y="306" class="sm" text-anchor="end">3000</text>
 
-      <!-- roofline: memory roof from (90,246) to (584,40.5), then flat -->
-      <polyline points="90,246 584,40" class="arrg" style="fill:none;marker-end:none"/>
-      <polyline points="584,40 704,40" class="arrg" style="fill:none;marker-end:none"/>
-      <text x="300" y="146" class="lbl" style="fill:var(--green)" transform="rotate(-22.6 300 146)">memory roof: perf ≈ 3.35 TB/s × AI</text>
-      <text x="600" y="32" text-anchor="end" class="lbl" style="fill:var(--green)">compute roof: 989 TFLOP/s</text>
+      <!-- roofline: memory roof (AI 1 → 295), then flat compute roof -->
+      <polyline points="90,246 523,40" class="arrg" style="fill:none;marker-end:none"/>
+      <polyline points="523,40 700,40" class="arrg" style="fill:none;marker-end:none"/>
+      <text x="145" y="207" class="lbl" style="fill:var(--green)" transform="rotate(-25.4 145 207)">memory roof: perf ≈ 3.35 TB/s × AI</text>
+      <text x="698" y="58" text-anchor="end" class="lbl" style="fill:var(--green)">compute roof: 989 TFLOP/s</text>
 
-      <!-- ridge -->
-      <line x1="584" y1="40" x2="584" y2="290" class="dash"/>
-      <text x="598" y="60" class="lbl" style="fill:var(--accent)">ridge: 295 FLOP/byte</text>
+      <!-- ridge at AI = 295 -->
+      <line x1="523" y1="40" x2="523" y2="290" class="dash"/>
+      <text x="531" y="78" class="lbl" style="fill:var(--accent)">ridge: 295 FLOP/byte</text>
 
       <!-- points -->
       <circle cx="90" cy="246" r="5" style="fill:var(--warm)"/>
-      <text x="104" y="236" class="t" style="fill:var(--warm)">decode, batch 1 (AI ≈ 1)</text>
-      <text x="104" y="250" class="sm">16 GFLOPs for 16 GB read → ~1% of peak compute</text>
+      <text x="104" y="238" class="t" style="fill:var(--warm)">decode, batch 1 (AI ≈ 1)</text>
+      <text x="104" y="252" class="sm">16 GFLOPs for 16 GB read ≈ 1% of peak compute</text>
 
-      <circle cx="320" cy="155" r="5" style="fill:var(--accent)"/>
-      <text x="334" y="150" class="t" style="fill:var(--accent)">decode, batch ≈ 32 (AI ≈ 32)</text>
-      <text x="334" y="164" class="sm">weights read once, reused 32× → §9 continuous batching</text>
+      <circle cx="354" cy="121" r="5" style="fill:var(--accent)"/>
+      <text x="368" y="138" class="t" style="fill:var(--accent)">decode, batch ≈ 32</text>
+      <text x="368" y="152" class="sm">AI ≈ 32; weights reused 32×</text>
+      <text x="368" y="164" class="sm">→ §9 continuous batching</text>
 
-      <circle cx="690" cy="40" r="5" style="fill:var(--green)"/>
-      <text x="678" y="22" text-anchor="end" class="t" style="fill:var(--green)">prefill, 4k tokens (AI ≈ 2000)</text>
+      <circle cx="669" cy="40" r="5" style="fill:var(--green)"/>
+      <text x="669" y="24" text-anchor="end" class="t" style="fill:var(--green)">prefill, 4k tokens (AI ≈ 2000)</text>
 
       <!-- arrows showing levers -->
-      <path d="M120 262 H300" class="arrw"/><text x="120" y="276" class="note">batching pushes right</text>
-      <path d="M300 262 V240" class="arrg"/><text x="306" y="272" class="sm">quantization halves bytes → AI doubles (§7)</text>
+      <path d="M120 272 H338" class="arrw"/><text x="120" y="286" class="note">batching pushes right</text>
+      <path d="M354 276 V134" class="arrg"/><text x="366" y="190" class="sm">quantization</text>
+      <text x="366" y="204" class="sm">lifts the roof (§7)</text>
     </svg>
     <figcaption><span class="fignum">Figure 4.</span> Roofline for the running example. At batch 1 decode sits on the memory roof, far left of the ridge: adding compute cannot help, only moving fewer bytes or reusing bytes across more tokens can. Batching moves <em>right</em> along the roof; quantization moves the roof <em>up</em> for a fixed AI. <span class="cite"><a href="#ref-30">[30]</a></span></figcaption>
   </figure>
@@ -419,53 +422,53 @@ writing S, then reading S, writing P, reading P = several × 128 MB moved per la
       <text x="26" y="34" class="t">Standard attention</text>
       <text x="26" y="50" class="sm">every intermediate goes to HBM</text>
 
-      <rect x="24" y="62" width="150" height="232" rx="8" class="bxd"/>
-      <text x="99" y="80" text-anchor="middle" class="sm">HBM (slow, big)</text>
+      <rect x="24" y="62" width="140" height="232" rx="8" class="bxd"/>
+      <text x="94" y="80" text-anchor="middle" class="sm">HBM (slow, big)</text>
 
-      <rect x="34" y="88" width="130" height="34" rx="6" class="bxa"/>
-      <text x="99" y="110" text-anchor="middle" class="lbl">Q, K, V</text>
+      <rect x="34" y="88" width="120" height="34" rx="6" class="bxa"/>
+      <text x="94" y="110" text-anchor="middle" class="lbl">Q, K, V</text>
 
-      <rect x="34" y="138" width="130" height="40" rx="6" class="bxw"/>
-      <text x="99" y="156" text-anchor="middle" class="lbl">S = Q·Kᵀ</text>
-      <text x="99" y="170" text-anchor="middle" class="sm">N×N: 128 MB</text>
+      <rect x="34" y="138" width="120" height="40" rx="6" class="bxw"/>
+      <text x="94" y="156" text-anchor="middle" class="lbl">S = Q·Kᵀ</text>
+      <text x="94" y="170" text-anchor="middle" class="sm">N×N: 128 MB</text>
 
-      <rect x="34" y="194" width="130" height="40" rx="6" class="bxw"/>
-      <text x="99" y="212" text-anchor="middle" class="lbl">P = softmax(S)</text>
-      <text x="99" y="226" text-anchor="middle" class="sm">N×N: 128 MB</text>
+      <rect x="34" y="194" width="120" height="40" rx="6" class="bxw"/>
+      <text x="94" y="212" text-anchor="middle" class="lbl">P = softmax(S)</text>
+      <text x="94" y="226" text-anchor="middle" class="sm">N×N: 128 MB</text>
 
-      <rect x="34" y="250" width="130" height="34" rx="6" class="bxa"/>
-      <text x="99" y="272" text-anchor="middle" class="lbl">O = P·V</text>
+      <rect x="34" y="250" width="120" height="34" rx="6" class="bxa"/>
+      <text x="94" y="272" text-anchor="middle" class="lbl">O = P·V</text>
 
-      <rect x="196" y="138" width="168" height="96" rx="8" class="bxg"/>
-      <text x="280" y="158" text-anchor="middle" class="lbl">SRAM</text>
-      <text x="280" y="174" text-anchor="middle" class="sm">one small tile at a time</text>
-      <text x="280" y="190" text-anchor="middle" class="sm">fast, ~228 KB per SM</text>
-      <text x="280" y="210" text-anchor="middle" class="sm">compute is cheap; the</text>
-      <text x="280" y="224" text-anchor="middle" class="sm">round-trips are the cost</text>
+      <rect x="200" y="138" width="164" height="96" rx="8" class="bxg"/>
+      <text x="282" y="158" text-anchor="middle" class="lbl">SRAM</text>
+      <text x="282" y="174" text-anchor="middle" class="sm">one small tile at a time</text>
+      <text x="282" y="190" text-anchor="middle" class="sm">fast, ~228 KB per SM</text>
+      <text x="282" y="210" text-anchor="middle" class="sm">compute is cheap; the</text>
+      <text x="282" y="224" text-anchor="middle" class="sm">round-trips are the cost</text>
 
-      <path d="M186 158 H204" class="arr"/><path d="M204 174 H186" class="arr" style="marker-end:none;marker-start:url(#ahs)"/>
-      <path d="M186 212 H204" class="arr"/><path d="M204 228 H186" class="arr" style="marker-end:none;marker-start:url(#ahs)"/>
-      <path d="M186 264 H204" class="arr"/>
+      <path d="M156 156 H198" class="arr"/><path d="M198 170 H156" class="arr" style="marker-end:none;marker-start:url(#ahs)"/>
+      <path d="M156 212 H198" class="arr"/><path d="M198 226 H156" class="arr" style="marker-end:none;marker-start:url(#ahs)"/>
+      <path d="M156 267 H198" class="arr"/>
 
       <!-- Panel B -->
       <rect x="390" y="10" width="360" height="300" rx="10" class="bx" style="fill:var(--panel)"/>
       <text x="406" y="34" class="t">FlashAttention</text>
       <text x="406" y="50" class="sm">only Q, K, V and O touch HBM: O(N) traffic</text>
 
-      <rect x="404" y="62" width="170" height="232" rx="8" class="bxg"/>
-      <text x="489" y="82" text-anchor="middle" class="lbl">SRAM: tiles of Q, K, V</text>
-      <text x="489" y="98" text-anchor="middle" class="sm">no N×N matrix ever exists</text>
+      <rect x="404" y="62" width="160" height="232" rx="8" class="bxg"/>
+      <text x="484" y="82" text-anchor="middle" class="lbl">SRAM: tiles of Q, K, V</text>
+      <text x="484" y="98" text-anchor="middle" class="sm">no N×N matrix ever exists</text>
 
-      <rect x="418" y="112" width="142" height="36" rx="6" class="bxa"/>
-      <text x="489" y="134" text-anchor="middle" class="lbl">S_block (small)</text>
-      <rect x="418" y="160" width="142" height="44" rx="6" class="bxa"/>
-      <text x="489" y="178" text-anchor="middle" class="lbl">online softmax</text>
-      <text x="489" y="193" text-anchor="middle" class="sm">running m, l: rescale O</text>
-      <rect x="418" y="216" width="142" height="36" rx="6" class="bxa"/>
-      <text x="489" y="238" text-anchor="middle" class="lbl">O accumulator</text>
-      <path d="M489 148 V158" class="arr"/><path d="M489 204 V214" class="arr"/>
-      <text x="489" y="268" text-anchor="middle" class="sm">tiles stream in; each block</text>
-      <text x="489" y="282" text-anchor="middle" class="sm">is reused while it sits in SRAM</text>
+      <rect x="422" y="112" width="124" height="36" rx="6" class="bxa"/>
+      <text x="484" y="134" text-anchor="middle" class="lbl">S_block (small)</text>
+      <rect x="422" y="160" width="124" height="44" rx="6" class="bxa"/>
+      <text x="484" y="178" text-anchor="middle" class="lbl">online softmax</text>
+      <text x="484" y="193" text-anchor="middle" class="sm">running m, l: rescale O</text>
+      <rect x="422" y="216" width="124" height="36" rx="6" class="bxa"/>
+      <text x="484" y="238" text-anchor="middle" class="lbl">O accumulator</text>
+      <path d="M484 148 V158" class="arr"/><path d="M484 204 V214" class="arr"/>
+      <text x="484" y="268" text-anchor="middle" class="sm">tiles stream in; each block</text>
+      <text x="484" y="282" text-anchor="middle" class="sm">is reused while it sits in SRAM</text>
 
       <rect x="596" y="112" width="140" height="140" rx="8" class="bxd"/>
       <text x="666" y="132" text-anchor="middle" class="sm">HBM</text>
@@ -473,7 +476,7 @@ writing S, then reading S, writing P, reading P = several × 128 MB moved per la
       <text x="666" y="168" text-anchor="middle" class="sm">O(N·d) bytes each</text>
       <text x="666" y="190" text-anchor="middle" class="sm">read Q,K,V once per tile</text>
       <text x="666" y="206" text-anchor="middle" class="sm">write O once</text>
-      <path d="M574 150 H596" class="arr"/><path d="M596 196 H574" class="arr"/>
+      <path d="M564 150 H594" class="arr"/><path d="M594 196 H566" class="arr"/>
     </svg>
     <figcaption><span class="fignum">Figure 5.</span> Left: standard attention pays O(N²) HBM traffic for S and P. Right: FlashAttention pays O(N) and keeps everything else on-chip, using online softmax to fold blocks together. Same exact result, reported <b>2–4× faster</b> with far less memory. <span class="cite"><a href="#ref-26">[26]</a></span></figcaption>
   </figure>
@@ -523,7 +526,7 @@ x′₂ᵢ₊₁ = x₂ᵢ·sin φ + x₂ᵢ₊₁·cos φ</div>
       <!-- left: rotation -->
       <rect x="10" y="10" width="340" height="250" rx="10" class="bx" style="fill:var(--panel)"/>
       <text x="26" y="34" class="t">One dimension pair: rotate by m·θᵢ</text>
-      <circle cx="170" cy="150" r="80" class="grid"/>
+      <circle cx="170" cy="150" r="80" style="fill:var(--code);stroke:var(--rule-strong);stroke-width:1.2"/>
       <line x1="170" y1="150" x2="250" y2="150" class="arr2"/>
       <line x1="170" y1="150" x2="230" y2="110" class="arrw"/>
       <line x1="170" y1="150" x2="200" y2="72" class="arrw"/>
@@ -695,11 +698,11 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
       <text x="214" y="234" class="sm">verified together by one mask</text>
       <text x="214" y="252" class="sm">("tree attention")</text>
 
-      <rect x="430" y="184" width="310" height="28" rx="6" class="bxa"/>
+      <rect x="430" y="184" width="300" height="28" rx="6" class="bxa"/>
       <text x="444" y="203" class="lbl">Leviathan / Chen: separate small draft model</text>
-      <rect x="430" y="218" width="310" height="28" rx="6" class="bxa"/>
+      <rect x="430" y="218" width="300" height="28" rx="6" class="bxa"/>
       <text x="444" y="237" class="lbl">Medusa: extra decoding heads on last hidden state</text>
-      <rect x="430" y="252" width="310" height="28" rx="6" class="bxa"/>
+      <rect x="430" y="252" width="300" height="28" rx="6" class="bxa"/>
       <text x="444" y="271" class="lbl">EAGLE / EAGLE-2: feature-level draft + dynamic tree</text>
     </svg>
     <figcaption><span class="fignum">Figure 8.</span> Draft-then-verify: the target pays one pass to score many candidates; acceptance sampling keeps the output distribution exactly right. Trees let several continuations be verified at once. <span class="cite"><a href="#ref-32">[32]</a> <a href="#ref-44">[44]</a> <a href="#ref-45">[45]</a> <a href="#ref-49">[49]</a></span></figcaption>
@@ -948,20 +951,22 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
       <text x="371" y="156" class="sm">physical pool (16 blocks)</text>
       <g>
         <rect x="371" y="164" width="40" height="24" rx="3" class="bx"/><text x="391" y="180" text-anchor="middle" class="sm">0</text>
-        <rect x="415" y="164" width="40" height="24" rx="3" class="bx"/><text x="435" y="180" text-anchor="middle" class="sm">1</text>
-        <rect x="459" y="164" width="40" height="24" rx="3" class="bxa"/><text x="479" y="180" text-anchor="middle" class="sm">2 A</text>
-        <rect x="503" y="164" width="40" height="24" rx="3" class="bx"/><text x="523" y="180" text-anchor="middle" class="sm">3</text>
-        <rect x="547" y="164" width="40" height="24" rx="3" class="bxg"/><text x="567" y="180" text-anchor="middle" class="sm">4 B</text>
-        <rect x="591" y="164" width="40" height="24" rx="3" class="bx"/><text x="611" y="180" text-anchor="middle" class="sm">5</text>
-        <rect x="635" y="164" width="40" height="24" rx="3" class="bx"/><text x="655" y="180" text-anchor="middle" class="sm">6</text>
+        <rect x="416" y="164" width="40" height="24" rx="3" class="bx"/><text x="436" y="180" text-anchor="middle" class="sm">1</text>
+        <rect x="461" y="164" width="40" height="24" rx="3" class="bxa"/><text x="481" y="180" text-anchor="middle" class="sm">2 A</text>
+        <rect x="506" y="164" width="40" height="24" rx="3" class="bx"/><text x="526" y="180" text-anchor="middle" class="sm">3</text>
+        <rect x="551" y="164" width="40" height="24" rx="3" class="bxg"/><text x="571" y="180" text-anchor="middle" class="sm">4 B</text>
+        <rect x="596" y="164" width="40" height="24" rx="3" class="bx"/><text x="616" y="180" text-anchor="middle" class="sm">5</text>
+        <rect x="641" y="164" width="40" height="24" rx="3" class="bx"/><text x="661" y="180" text-anchor="middle" class="sm">6</text>
+        <rect x="686" y="164" width="40" height="24" rx="3" class="bxa"/><text x="706" y="180" text-anchor="middle" class="sm">7 A/B</text>
 
-        <rect x="371" y="192" width="40" height="24" rx="3" class="bxa"/><text x="391" y="208" text-anchor="middle" class="sm">7 A/B</text>
-        <rect x="415" y="192" width="40" height="24" rx="3" class="bx"/><text x="435" y="208" text-anchor="middle" class="sm">8</text>
-        <rect x="459" y="192" width="40" height="24" rx="3" class="bxa"/><text x="479" y="208" text-anchor="middle" class="sm">9 A</text>
-        <rect x="503" y="192" width="40" height="24" rx="3" class="bx"/><text x="523" y="208" text-anchor="middle" class="sm">10</text>
-        <rect x="547" y="192" width="40" height="24" rx="3" class="bx"/><text x="567" y="208" text-anchor="middle" class="sm">11</text>
-        <rect x="591" y="192" width="40" height="24" rx="3" class="bx"/><text x="611" y="208" text-anchor="middle" class="sm">12</text>
-        <rect x="635" y="192" width="40" height="24" rx="3" class="bx"/><text x="655" y="208" text-anchor="middle" class="sm">13</text>
+        <rect x="371" y="192" width="40" height="24" rx="3" class="bx"/><text x="391" y="208" text-anchor="middle" class="sm">8</text>
+        <rect x="416" y="192" width="40" height="24" rx="3" class="bxa"/><text x="436" y="208" text-anchor="middle" class="sm">9 A</text>
+        <rect x="461" y="192" width="40" height="24" rx="3" class="bx"/><text x="481" y="208" text-anchor="middle" class="sm">10</text>
+        <rect x="506" y="192" width="40" height="24" rx="3" class="bx"/><text x="526" y="208" text-anchor="middle" class="sm">11</text>
+        <rect x="551" y="192" width="40" height="24" rx="3" class="bx"/><text x="571" y="208" text-anchor="middle" class="sm">12</text>
+        <rect x="596" y="192" width="40" height="24" rx="3" class="bx"/><text x="616" y="208" text-anchor="middle" class="sm">13</text>
+        <rect x="641" y="192" width="40" height="24" rx="3" class="bx"/><text x="661" y="208" text-anchor="middle" class="sm">14</text>
+        <rect x="686" y="192" width="40" height="24" rx="3" class="bx"/><text x="706" y="208" text-anchor="middle" class="sm">15</text>
       </g>
       <text x="371" y="234" class="sm">free blocks stay unallocated → more concurrent requests fit in the same pool</text>
 
@@ -1148,9 +1153,9 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
   <p>Run <b>prefill instances</b> and <b>decode instances</b> separately. A request is prefilled on the prefill pool, its KV cache is transferred over the network to a decode instance, and generation continues there. Now: prefill replicas are sized for compute, decode replicas for memory, and the scheduler routes each request where it is cheapest, subject to its TTFT/TPOT SLO. The metric to maximise is <b>goodput</b>: requests per second that still meet the SLO.</p>
 
   <figure class="diagram">
-    <svg viewBox="0 0 760 300" role="img" aria-label="Left: coupled prefill and decode on the same GPUs interfere. Right: disaggregated prefill pool and decode pool connected by RDMA KV transfer, with a scheduler and a KV cache storage hierarchy.">
+    <svg viewBox="0 0 760 312" role="img" aria-label="Left: coupled prefill and decode on the same GPUs interfere. Right: disaggregated prefill pool and decode pool connected by RDMA KV transfer, with a scheduler and a KV cache storage hierarchy.">
       <!-- Left -->
-      <rect x="10" y="10" width="300" height="276" rx="10" class="bx" style="fill:var(--panel)"/>
+      <rect x="10" y="10" width="300" height="292" rx="10" class="bx" style="fill:var(--panel)"/>
       <text x="26" y="34" class="t">Coupled (default)</text>
       <text x="26" y="50" class="sm">each GPU does both phases</text>
 
@@ -1178,7 +1183,7 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
       <text x="40" y="260" class="sm">→ goodput left on the table</text>
 
       <!-- Right -->
-      <rect x="325" y="10" width="425" height="276" rx="10" class="bx" style="fill:var(--panel)"/>
+      <rect x="325" y="10" width="425" height="292" rx="10" class="bx" style="fill:var(--panel)"/>
       <text x="341" y="34" class="t">Disaggregated (DistServe, Mooncake)</text>
 
       <rect x="341" y="52" width="140" height="104" rx="8" class="bxw"/>
@@ -1205,15 +1210,15 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
       <text x="617" y="226" text-anchor="middle" class="sm">sized for memory + large batches</text>
       <text x="617" y="240" text-anchor="middle" class="sm">→ high TPOT stability, KV capacity</text>
 
-      <rect x="341" y="170" width="140" height="80" rx="8" class="bx" style="fill:var(--code);stroke-style:solid"/>
+      <rect x="341" y="170" width="140" height="80" rx="8" class="bx" style="fill:var(--code)"/>
       <text x="411" y="190" text-anchor="middle" class="lbl">scheduler</text>
       <text x="411" y="206" text-anchor="middle" class="sm">per-request SLO</text>
       <text x="411" y="220" text-anchor="middle" class="sm">route to cheapest</text>
       <text x="411" y="234" text-anchor="middle" class="sm">prefill + decode pair</text>
 
       <path d="M411 156 V170" class="arr"/>
-      <text x="341" y="268" class="sm">DistServe: optimise SLO-defined goodput.</text>
-      <text x="341" y="282" class="sm">Mooncake: pool KV across GPU HBM → CPU DRAM → SSD, reuse instead of recompute.</text>
+      <text x="341" y="274" class="sm">DistServe: optimise SLO-defined goodput.</text>
+      <text x="341" y="288" class="sm">Mooncake: pool KV across GPU HBM → CPU DRAM → SSD, reuse instead of recompute.</text>
     </svg>
     <figcaption><span class="fignum">Figure 13.</span> Colocated prefill+decode (left) couples two phases with opposite bottlenecks. Disaggregation (right) gives each its own pool and passes the KV cache between them; the scheduler routes requests to satisfy TTFT/TPOT SLOs. DistServe reported up to ~7× more requests meeting SLO (or 12× tighter SLO) vs colocated baselines; Mooncake turns the KV cache into a tiered, cached resource across the cluster. <span class="cite"><a href="#ref-43">[43]</a> <a href="#ref-50">[50]</a></span></figcaption>
   </figure>
@@ -1250,39 +1255,39 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
   </ul>
 
   <figure class="diagram">
-    <svg viewBox="0 0 760 260" role="img" aria-label="Llmix diagram: instance A is overloaded with a long queue while instance B is idle; a request and its KV blocks migrate from A to B.">
-      <rect x="10" y="10" width="330" height="240" rx="10" class="bx" style="fill:var(--panel)"/>
+    <svg viewBox="0 0 760 260" role="img" aria-label="Llumnix diagram: instance A is overloaded with a long queue while instance B is idle; a request and its KV blocks migrate from A to B.">
+      <rect x="10" y="10" width="300" height="240" rx="10" class="bx" style="fill:var(--panel)"/>
       <text x="26" y="34" class="t">Instance A: overloaded</text>
-      <rect x="26" y="48" width="150" height="34" rx="6" class="bxw"/>
-      <text x="101" y="70" text-anchor="middle" class="sm">long request (64k ctx)</text>
-      <rect x="182" y="48" width="140" height="34" rx="6" class="bxw"/>
-      <text x="252" y="70" text-anchor="middle" class="sm">queue: 8 waiting</text>
+      <rect x="26" y="48" width="128" height="34" rx="6" class="bxw"/>
+      <text x="90" y="70" text-anchor="middle" class="sm">long request (64k ctx)</text>
+      <rect x="166" y="48" width="128" height="34" rx="6" class="bxw"/>
+      <text x="230" y="70" text-anchor="middle" class="sm">queue: 8 waiting</text>
 
-      <rect x="26" y="96" width="296" height="40" rx="6" class="bxd"/>
-      <text x="174" y="114" text-anchor="middle" class="sm">KV pool nearly full → preemption risk, p99 ↑</text>
-      <text x="174" y="128" text-anchor="middle" class="sm">head-of-line blocking inside the queue</text>
+      <rect x="26" y="96" width="268" height="40" rx="6" class="bxd"/>
+      <text x="160" y="114" text-anchor="middle" class="sm">KV pool nearly full → preemption risk, p99 ↑</text>
+      <text x="160" y="128" text-anchor="middle" class="sm">head-of-line blocking inside the queue</text>
 
       <text x="26" y="166" class="sm">fixed placement: GPU busy, but badly</text>
       <text x="26" y="184" class="sm">tail latency grows for every arriving request</text>
 
-      <rect x="420" y="10" width="330" height="240" rx="10" class="bx" style="fill:var(--panel)"/>
-      <text x="436" y="34" class="t">Instance B: idle</text>
-      <rect x="436" y="48" width="120" height="34" rx="6" class="bx"/>
-      <text x="496" y="70" text-anchor="middle" class="sm">empty queue</text>
-      <rect x="436" y="96" width="296" height="40" rx="6" class="bxg"/>
-      <text x="584" y="114" text-anchor="middle" class="sm">free KV capacity: 60 GiB unused</text>
-      <text x="584" y="128" text-anchor="middle" class="sm">receive migrated requests here</text>
-      <text x="436" y="166" class="sm">scheduler sees the imbalance</text>
-      <text x="436" y="184" class="sm">and moves a live request B → A?</text>
-      <text x="436" y="200" class="sm">no: A → B (arrow below)</text>
+      <rect x="450" y="10" width="300" height="240" rx="10" class="bx" style="fill:var(--panel)"/>
+      <text x="466" y="34" class="t">Instance B: idle</text>
+      <rect x="466" y="48" width="128" height="34" rx="6" class="bx"/>
+      <text x="530" y="70" text-anchor="middle" class="sm">empty queue</text>
+      <rect x="466" y="96" width="268" height="40" rx="6" class="bxg"/>
+      <text x="600" y="114" text-anchor="middle" class="sm">free KV capacity: 60 GiB unused</text>
+      <text x="600" y="128" text-anchor="middle" class="sm">receive migrated requests here</text>
+      <text x="466" y="166" class="sm">scheduler sees the imbalance</text>
+      <text x="466" y="184" class="sm">and moves a live request B → A?</text>
+      <text x="466" y="200" class="sm">no: A → B (arrow below)</text>
 
-      <!-- migration arrow across panels -->
-      <path d="M340 238 H420" class="arrw"/>
-      <text x="380" y="226" text-anchor="middle" class="sm">KV migration</text>
-      <text x="380" y="252" text-anchor="middle" class="sm">live, page-level</text>
-      <text x="380" y="120" text-anchor="middle" class="sm">Llumnix</text>
-      <text x="380" y="136" text-anchor="middle" class="sm">moves the request</text>
-      <text x="380" y="152" text-anchor="middle" class="sm">(and its blocks)</text>
+      <!-- migration arrow across the gap -->
+      <path d="M310 238 H448" class="arrw"/>
+      <text x="380" y="212" text-anchor="middle" class="sm">KV migration</text>
+      <text x="380" y="226" text-anchor="middle" class="sm">live, page-level</text>
+      <text x="380" y="104" text-anchor="middle" class="sm">Llumnix</text>
+      <text x="380" y="120" text-anchor="middle" class="sm">moves the request</text>
+      <text x="380" y="136" text-anchor="middle" class="sm">(and its blocks)</text>
     </svg>
     <figcaption><span class="fignum">Figure 14.</span> Llumnix's dynamic scheduler looks across instances, not just inside one: it keeps a virtual queue, reorders requests, and migrates in-flight requests with their KV blocks from hot to cold instances. Reported gains include higher throughput at equal latency and large reductions in p99 latency. <span class="cite"><a href="#ref-48">[48]</a></span></figcaption>
   </figure>
@@ -1358,15 +1363,15 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
         <rect x="342" y="208" width="30" height="24" rx="4" class="bxw"/><text x="357" y="225" text-anchor="middle" class="sm">C</text>
       </g>
 
-      <rect x="520" y="88" width="226" height="144" rx="8" class="bxg"/>
-      <text x="534" y="108" class="lbl">Why it matters</text>
-      <text x="534" y="126" class="sm">• one kernel per batch, not per adapter</text>
-      <text x="534" y="142" class="sm">• GPU stays busy with many tenants</text>
-      <text x="534" y="158" class="sm">• base model weights shared in memory</text>
-      <text x="534" y="174" class="sm">• adapters become cheap, swappable</text>
-      <text x="534" y="196" class="sm">Reported up to ~12× throughput</text>
-      <text x="534" y="210" class="sm">over per-adapter serving [38]</text>
-      <text x="534" y="226" class="sm">Now standard in vLLM, SGLang, TGI</text>
+      <rect x="512" y="88" width="230" height="160" rx="8" class="bxg"/>
+      <text x="526" y="110" class="lbl">Why it matters</text>
+      <text x="526" y="128" class="sm">• one kernel per batch, not per adapter</text>
+      <text x="526" y="144" class="sm">• GPU stays busy with many tenants</text>
+      <text x="526" y="160" class="sm">• base model weights shared in memory</text>
+      <text x="526" y="176" class="sm">• adapters become cheap, swappable</text>
+      <text x="526" y="198" class="sm">Reported up to ~12× throughput</text>
+      <text x="526" y="212" class="sm">over per-adapter serving [38]</text>
+      <text x="526" y="230" class="sm">Now standard in vLLM, SGLang, TGI</text>
     </svg>
     <figcaption><span class="fignum">Figure 15.</span> SGMV groups the batch by adapter, runs each adapter's low-rank matrices over its whole segment in one batched kernel, and scatters the result back, so a batch can mix tenants freely while every token still gets its own adapter. <span class="cite"><a href="#ref-38">[38]</a></span></figcaption>
   </figure>
@@ -1401,48 +1406,49 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
   <p><b>AlpaServe</b> goes one level up: serving <em>many</em> models on a cluster with SLOs. Statistical multiplexing means several models share the same GPUs, and model parallelism is used to pack them flexibly: an ILP places models/replicas so that SLOs are met with fewer GPUs. The insight: requests for different models arrive independently, so mixing them on one GPU smooths the load. <span class="cite"><a href="#ref-34">[34]</a></span></p>
 
   <figure class="diagram">
-    <svg viewBox="0 0 760 280" role="img" aria-label="Four ways to use multiple GPUs: data parallel replicas, tensor parallel splitting each layer, pipeline parallel splitting layers by stage, and statistical multiplexing packing multiple models onto shared GPUs.">
+    <svg viewBox="0 0 760 290" role="img" aria-label="Four ways to use multiple GPUs: data parallel replicas, tensor parallel splitting each layer, pipeline parallel splitting layers by stage, and statistical multiplexing packing multiple models onto shared GPUs.">
       <!-- DP -->
-      <rect x="10" y="10" width="176" height="126" rx="10" class="bx" style="fill:var(--panel)"/>
+      <rect x="10" y="10" width="173" height="126" rx="10" class="bx" style="fill:var(--panel)"/>
       <text x="24" y="32" class="t">Data parallel</text>
-      <rect x="24" y="44" width="44" height="60" rx="6" class="bx"/><text x="46" y="78" text-anchor="middle" class="sm">GPU</text>
-      <rect x="76" y="44" width="44" height="60" rx="6" class="bx"/><text x="98" y="78" text-anchor="middle" class="sm">GPU</text>
-      <rect x="128" y="44" width="44" height="60" rx="6" class="bx"/><text x="150" y="78" text-anchor="middle" class="sm">GPU</text>
+      <rect x="26" y="44" width="44" height="60" rx="6" class="bx"/><text x="48" y="78" text-anchor="middle" class="sm">GPU</text>
+      <rect x="74" y="44" width="44" height="60" rx="6" class="bx"/><text x="96" y="78" text-anchor="middle" class="sm">GPU</text>
+      <rect x="122" y="44" width="44" height="60" rx="6" class="bx"/><text x="144" y="78" text-anchor="middle" class="sm">GPU</text>
       <text x="24" y="120" class="sm">each has the full model</text>
 
       <!-- TP -->
-      <rect x="200" y="10" width="176" height="126" rx="10" class="bx" style="fill:var(--panel)"/>
-      <text x="214" y="32" class="t">Tensor parallel</text>
-      <rect x="214" y="44" width="44" height="60" rx="6" class="bxa"/><text x="236" y="78" text-anchor="middle" class="sm">W¼</text>
-      <rect x="266" y="44" width="44" height="60" rx="6" class="bxa"/><text x="288" y="78" text-anchor="middle" class="sm">W¼</text>
-      <rect x="318" y="44" width="44" height="60" rx="6" class="bxa"/><text x="340" y="78" text-anchor="middle" class="sm">W¼</text>
-      <text x="214" y="120" class="sm">each layer split · all-reduce</text>
+      <rect x="199" y="10" width="173" height="126" rx="10" class="bx" style="fill:var(--panel)"/>
+      <text x="213" y="32" class="t">Tensor parallel</text>
+      <rect x="215" y="44" width="44" height="60" rx="6" class="bxa"/><text x="237" y="78" text-anchor="middle" class="sm">W¼</text>
+      <rect x="263" y="44" width="44" height="60" rx="6" class="bxa"/><text x="285" y="78" text-anchor="middle" class="sm">W¼</text>
+      <rect x="311" y="44" width="44" height="60" rx="6" class="bxa"/><text x="333" y="78" text-anchor="middle" class="sm">W¼</text>
+      <text x="213" y="120" class="sm">each layer split · all-reduce</text>
 
       <!-- PP -->
-      <rect x="390" y="10" width="176" height="126" rx="10" class="bx" style="fill:var(--panel)"/>
-      <text x="404" y="32" class="t">Pipeline parallel</text>
-      <rect x="404" y="44" width="44" height="60" rx="6" class="bxg"/><text x="426" y="70" text-anchor="middle" class="sm">L1</text><text x="426" y="86" text-anchor="middle" class="sm">..</text>
-      <path d="M452 74 H466" class="arr"/>
-      <rect x="470" y="44" width="44" height="60" rx="6" class="bxg"/><text x="492" y="70" text-anchor="middle" class="sm">L17</text><text x="492" y="86" text-anchor="middle" class="sm">..</text>
-      <path d="M518 74 H532" class="arr"/>
-      <rect x="536" y="44" width="40" height="60" rx="6" class="bxg"/><text x="556" y="78" text-anchor="middle" class="sm">L33</text>
-      <text x="404" y="120" class="sm">layers split · activation p2p</text>
+      <rect x="388" y="10" width="173" height="126" rx="10" class="bx" style="fill:var(--panel)"/>
+      <text x="402" y="32" class="t">Pipeline parallel</text>
+      <rect x="402" y="44" width="40" height="60" rx="6" class="bxg"/><text x="422" y="70" text-anchor="middle" class="sm">L1</text><text x="422" y="86" text-anchor="middle" class="sm">..</text>
+      <path d="M444 74 H454" class="arr"/>
+      <rect x="456" y="44" width="40" height="60" rx="6" class="bxg"/><text x="476" y="70" text-anchor="middle" class="sm">L17</text><text x="476" y="86" text-anchor="middle" class="sm">..</text>
+      <path d="M498 74 H508" class="arr"/>
+      <rect x="510" y="44" width="40" height="60" rx="6" class="bxg"/><text x="530" y="78" text-anchor="middle" class="sm">L33</text>
+      <text x="402" y="120" class="sm">layers split · activation p2p</text>
 
-      <!-- AlpaServe -->
-      <rect x="580" y="10" width="170" height="126" rx="10" class="bx" style="fill:var(--panel)"/>
-      <text x="594" y="32" class="t">Multiplexing</text>
-      <rect x="594" y="44" width="44" height="60" rx="6" class="bxw"/><text x="616" y="70" text-anchor="middle" class="sm">M1</text><text x="616" y="86" text-anchor="middle" class="sm">M2</text>
-      <rect x="646" y="44" width="44" height="60" rx="6" class="bxw"/><text x="668" y="70" text-anchor="middle" class="sm">M3</text><text x="668" y="86" text-anchor="middle" class="sm">M1</text>
-      <rect x="698" y="44" width="44" height="60" rx="6" class="bxw"/><text x="720" y="70" text-anchor="middle" class="sm">M2</text><text x="720" y="86" text-anchor="middle" class="sm">M4</text>
-      <text x="594" y="120" class="sm">many models share GPUs (AlpaServe)</text>
+      <!-- Multiplexing -->
+      <rect x="577" y="10" width="173" height="126" rx="10" class="bx" style="fill:var(--panel)"/>
+      <text x="591" y="32" class="t">Multiplexing</text>
+      <rect x="594" y="42" width="42" height="56" rx="6" class="bxw"/><text x="615" y="66" text-anchor="middle" class="sm">M1</text><text x="615" y="82" text-anchor="middle" class="sm">M2</text>
+      <rect x="643" y="42" width="42" height="56" rx="6" class="bxw"/><text x="664" y="66" text-anchor="middle" class="sm">M3</text><text x="664" y="82" text-anchor="middle" class="sm">M1</text>
+      <rect x="692" y="42" width="42" height="56" rx="6" class="bxw"/><text x="713" y="66" text-anchor="middle" class="sm">M2</text><text x="713" y="82" text-anchor="middle" class="sm">M4</text>
+      <text x="591" y="114" class="sm">many models share GPUs</text>
+      <text x="591" y="127" class="sm">(AlpaServe)</text>
 
       <!-- cost model strip -->
-      <rect x="10" y="150" width="740" height="118" rx="10" class="bx" style="fill:var(--panel)"/>
+      <rect x="10" y="150" width="740" height="124" rx="10" class="bx" style="fill:var(--panel)"/>
       <text x="26" y="172" class="t">Choosing a strategy: the governing rule</text>
-      <text x="26" y="194" class="sm">• Decode is memory-bandwidth bound → splitting a model's weights across GPUs divides the bytes each chip reads.</text>
-      <text x="26" y="212" class="sm">• Prefill is compute-bound → sharding activations/long-context KV spreads the work.</text>
-      <text x="26" y="230" class="sm">• Tensor parallelism pays an all-reduce every layer: fine within one node (NVLink), expensive across nodes.</text>
-      <text x="26" y="248" class="sm">• Pipeline parallelism pays bubbles but little bandwidth: good across nodes for very large models.</text>
+      <text x="26" y="192" class="sm">• Decode is memory-bandwidth bound → splitting a model's weights across GPUs divides the bytes each chip reads.</text>
+      <text x="26" y="210" class="sm">• Prefill is compute-bound → sharding activations/long-context KV spreads the work.</text>
+      <text x="26" y="228" class="sm">• Tensor parallelism pays an all-reduce every layer: fine within one node (NVLink), expensive across nodes.</text>
+      <text x="26" y="246" class="sm">• Pipeline parallelism pays bubbles but little bandwidth: good across nodes for very large models.</text>
       <text x="26" y="264" class="sm">• When models fit on one GPU, replicas are simplest; when they don't, or SLOs demand, choose per-model partitioning.</text>
     </svg>
     <figcaption><span class="fignum">Figure 16.</span> Four ways to spend GPUs. The right choice follows from Part I: decode is memory-bandwidth bound, so sharding weights (tensor parallelism) cuts latency; prefill is compute-bound, so more GPUs mean more compute; and when serving many models, statistical multiplexing (AlpaServe) packs them onto shared GPUs to meet SLOs with fewer of them. <span class="cite"><a href="#ref-30">[30]</a> <a href="#ref-34">[34]</a></span></figcaption>
@@ -1569,59 +1575,63 @@ decode time ≈ weight bytes / bandwidth  →  quantization is a direct latency 
   <p class="lede">Read top to bottom: requests and SLOs, the cluster scheduler, the per-instance engine that runs the batching and memory tricks, the kernels and number formats, and finally the hardware memory hierarchy everything is fighting over.</p>
 
   <figure class="diagram">
-    <svg viewBox="0 0 760 500" role="img" aria-label="Layered reference serving stack: requests and SLOs, cluster scheduler, per-instance engine, kernels and numerics, hardware memory hierarchy.">
+    <svg viewBox="0 0 760 528" role="img" aria-label="Layered reference serving stack: requests and SLOs, cluster scheduler, per-instance engine, kernels and numerics, hardware memory hierarchy.">
       <!-- L1 -->
       <rect x="10" y="10" width="740" height="58" rx="10" class="bx" style="fill:var(--panel)"/>
       <text x="24" y="32" class="t">1 · Requests &amp; SLOs</text>
       <text x="24" y="50" class="sm">chat / batch / agents → constraints: TTFT, TPOT, goodput</text>
-      <rect x="470" y="22" width="112" height="32" rx="6" class="bxa"/><text x="526" y="42" text-anchor="middle" class="sm">chat completions</text>
-      <rect x="588" y="22" width="72" height="32" rx="6" class="bxa"/><text x="624" y="42" text-anchor="middle" class="sm">batch</text>
-      <rect x="666" y="22" width="78" height="32" rx="6" class="bxa"/><text x="705" y="42" text-anchor="middle" class="sm">agents</text>
-      <text x="380" y="42" class="note">↓</text>
+      <rect x="454" y="22" width="112" height="32" rx="6" class="bxa"/><text x="510" y="42" text-anchor="middle" class="sm">chat completions</text>
+      <rect x="576" y="22" width="72" height="32" rx="6" class="bxa"/><text x="612" y="42" text-anchor="middle" class="sm">batch</text>
+      <rect x="658" y="22" width="78" height="32" rx="6" class="bxa"/><text x="697" y="42" text-anchor="middle" class="sm">agents</text>
+
+      <text x="380" y="84" text-anchor="middle" class="note">↓</text>
 
       <!-- L2 -->
-      <rect x="10" y="80" width="740" height="92" rx="10" class="bx" style="fill:var(--panel)"/>
-      <text x="24" y="102" class="t">2 · Cluster scheduler</text>
-      <text x="24" y="118" class="sm">where does each request run?</text>
-      <rect x="24" y="128" width="168" height="34" rx="6" class="bxg"/><text x="108" y="149" text-anchor="middle" class="sm">SLO-aware routing (DistServe)</text>
-      <rect x="200" y="128" width="182" height="34" rx="6" class="bxg"/><text x="291" y="149" text-anchor="middle" class="sm">KV pool / prefix hits (Mooncake)</text>
-      <rect x="390" y="128" width="158" height="34" rx="6" class="bxg"/><text x="469" y="149" text-anchor="middle" class="sm">live migration (Llumnix)</text>
-      <rect x="556" y="128" width="188" height="34" rx="6" class="bxg"/><text x="650" y="149" text-anchor="middle" class="sm">prefill pool ⇄ decode pool</text>
-      <text x="380" y="170" class="note">↓  one request, one engine instance</text>
+      <rect x="10" y="90" width="740" height="92" rx="10" class="bx" style="fill:var(--panel)"/>
+      <text x="24" y="112" class="t">2 · Cluster scheduler</text>
+      <text x="24" y="128" class="sm">where does each request run?</text>
+      <rect x="24" y="138" width="168" height="34" rx="6" class="bxg"/><text x="108" y="159" text-anchor="middle" class="sm">SLO-aware routing (DistServe)</text>
+      <rect x="202" y="138" width="190" height="34" rx="6" class="bxg"/><text x="297" y="159" text-anchor="middle" class="sm">KV pool / prefix hits (Mooncake)</text>
+      <rect x="402" y="138" width="152" height="34" rx="6" class="bxg"/><text x="478" y="159" text-anchor="middle" class="sm">live migration (Llumnix)</text>
+      <rect x="564" y="138" width="172" height="34" rx="6" class="bxg"/><text x="650" y="159" text-anchor="middle" class="sm">prefill pool ⇄ decode pool</text>
+
+      <text x="380" y="198" text-anchor="middle" class="note">↓  one request, one engine instance</text>
 
       <!-- L3 -->
-      <rect x="10" y="184" width="740" height="118" rx="10" class="bx" style="fill:var(--panel)"/>
-      <text x="24" y="206" class="t">3 · Per-instance engine (vLLM · SGLang · TensorRT-LLM)</text>
-      <text x="24" y="222" class="sm">what runs on each step?</text>
-      <rect x="24" y="232" width="150" height="52" rx="6" class="bxa"/>
-      <text x="99" y="252" text-anchor="middle" class="sm">continuous batching</text><text x="99" y="266" text-anchor="middle" class="sm">Orca · §9</text>
-      <rect x="180" y="232" width="150" height="52" rx="6" class="bxa"/>
-      <text x="255" y="252" text-anchor="middle" class="sm">chunked prefill</text><text x="255" y="266" text-anchor="middle" class="sm">Sarathi · FastGen · §11</text>
-      <rect x="336" y="232" width="150" height="52" rx="6" class="bxa"/>
-      <text x="411" y="252" text-anchor="middle" class="sm">paged KV + prefix cache</text><text x="411" y="266" text-anchor="middle" class="sm">vLLM · SGLang · §10/§12</text>
-      <rect x="492" y="232" width="122" height="52" rx="6" class="bxa"/>
-      <text x="553" y="252" text-anchor="middle" class="sm">multi-LoRA</text><text x="553" y="266" text-anchor="middle" class="sm">Punica · §15</text>
-      <rect x="620" y="232" width="118" height="52" rx="6" class="bxa"/>
-      <text x="679" y="252" text-anchor="middle" class="sm">speculation</text><text x="679" y="266" text-anchor="middle" class="sm">EAGLE-2 · §8</text>
-      <text x="380" y="296" class="note">↓  each step compiles to kernels</text>
+      <rect x="10" y="206" width="740" height="114" rx="10" class="bx" style="fill:var(--panel)"/>
+      <text x="24" y="228" class="t">3 · Per-instance engine (vLLM · SGLang · TensorRT-LLM)</text>
+      <text x="24" y="244" class="sm">what runs on each step?</text>
+      <rect x="24" y="254" width="152" height="52" rx="6" class="bxa"/>
+      <text x="100" y="274" text-anchor="middle" class="sm">continuous batching</text><text x="100" y="288" text-anchor="middle" class="sm">Orca · §9</text>
+      <rect x="186" y="254" width="150" height="52" rx="6" class="bxa"/>
+      <text x="261" y="274" text-anchor="middle" class="sm">chunked prefill</text><text x="261" y="288" text-anchor="middle" class="sm">Sarathi · FastGen · §11</text>
+      <rect x="346" y="254" width="158" height="52" rx="6" class="bxa"/>
+      <text x="425" y="274" text-anchor="middle" class="sm">paged KV + prefix cache</text><text x="425" y="288" text-anchor="middle" class="sm">vLLM · SGLang · §10/§12</text>
+      <rect x="514" y="254" width="110" height="52" rx="6" class="bxa"/>
+      <text x="569" y="274" text-anchor="middle" class="sm">multi-LoRA</text><text x="569" y="288" text-anchor="middle" class="sm">Punica · §15</text>
+      <rect x="634" y="254" width="102" height="52" rx="6" class="bxa"/>
+      <text x="685" y="274" text-anchor="middle" class="sm">speculation</text><text x="685" y="288" text-anchor="middle" class="sm">EAGLE-2 · §8</text>
+
+      <text x="380" y="336" text-anchor="middle" class="note">↓  each step compiles to kernels</text>
 
       <!-- L4 -->
-      <rect x="10" y="312" width="740" height="76" rx="10" class="bx" style="fill:var(--panel)"/>
-      <text x="24" y="334" class="t">4 · Kernels &amp; numerics</text>
-      <rect x="24" y="344" width="220" height="32" rx="6" class="bxw"/><text x="134" y="364" text-anchor="middle" class="sm">FlashAttention-3 · FlashInfer (§5)</text>
-      <rect x="252" y="344" width="238" height="32" rx="6" class="bxw"/><text x="371" y="364" text-anchor="middle" class="sm">quantized matmuls · AWQ / GPTQ / SmoothQuant (§7)</text>
-      <rect x="498" y="344" width="118" height="32" rx="6" class="bxw"/><text x="557" y="364" text-anchor="middle" class="sm">RoPE (§6)</text>
-      <text x="628" y="358" class="sm">kernel engines make</text>
-      <text x="628" y="372" class="sm">the mixed batches fast</text>
-      <text x="380" y="400" class="note">↓  everything is a bytes-moved problem</text>
+      <rect x="10" y="344" width="740" height="76" rx="10" class="bx" style="fill:var(--panel)"/>
+      <text x="24" y="366" class="t">4 · Kernels &amp; numerics</text>
+      <rect x="24" y="376" width="220" height="32" rx="6" class="bxw"/><text x="134" y="396" text-anchor="middle" class="sm">FlashAttention-3 · FlashInfer (§5)</text>
+      <rect x="252" y="376" width="238" height="32" rx="6" class="bxw"/><text x="371" y="396" text-anchor="middle" class="sm">quantized matmuls · AWQ / GPTQ / SmoothQuant (§7)</text>
+      <rect x="498" y="376" width="118" height="32" rx="6" class="bxw"/><text x="557" y="396" text-anchor="middle" class="sm">RoPE (§6)</text>
+      <text x="626" y="390" class="sm">kernel engines make</text>
+      <text x="626" y="404" class="sm">the mixed batches fast</text>
+
+      <text x="380" y="436" text-anchor="middle" class="note">↓  everything is a bytes-moved problem</text>
 
       <!-- L5 -->
-      <rect x="10" y="418" width="740" height="72" rx="10" class="bx" style="fill:var(--panel)"/>
-      <text x="24" y="440" class="t">5 · Hardware memory hierarchy</text>
-      <rect x="24" y="450" width="176" height="30" rx="6" class="bxg"/><text x="112" y="469" text-anchor="middle" class="sm">GPU HBM ~3.35 TB/s · 80 GB</text>
-      <rect x="208" y="450" width="166" height="30" rx="6" class="bxg"/><text x="291" y="469" text-anchor="middle" class="sm">SM SRAM ~19 TB/s · 228 KB</text>
-      <rect x="382" y="450" width="140" height="30" rx="6" class="bx"/><text x="452" y="469" text-anchor="middle" class="sm">RDMA between pools</text>
-      <rect x="530" y="450" width="204" height="30" rx="6" class="bx"/><text x="632" y="469" text-anchor="middle" class="sm">CPU DRAM / SSD offload (§17)</text>
+      <rect x="10" y="444" width="740" height="72" rx="10" class="bx" style="fill:var(--panel)"/>
+      <text x="24" y="466" class="t">5 · Hardware memory hierarchy</text>
+      <rect x="24" y="476" width="169" height="30" rx="6" class="bxg"/><text x="108.5" y="495" text-anchor="middle" class="sm">GPU HBM ~3.35 TB/s · 80 GB</text>
+      <rect x="205" y="476" width="169" height="30" rx="6" class="bxg"/><text x="289.5" y="495" text-anchor="middle" class="sm">SM SRAM ~19 TB/s · 228 KB</text>
+      <rect x="386" y="476" width="169" height="30" rx="6" class="bx"/><text x="470.5" y="495" text-anchor="middle" class="sm">RDMA between pools</text>
+      <rect x="567" y="476" width="169" height="30" rx="6" class="bx"/><text x="651.5" y="495" text-anchor="middle" class="sm">CPU DRAM / SSD offload (§17)</text>
     </svg>
     <figcaption><span class="fignum">Figure 18.</span> The whole book in one picture. Each optimization sits at the layer where its bottleneck lives: scheduling fixes <em>when</em> work runs, kernels fix <em>how</em> it runs, numerics fix <em>what</em> it moves, and the memory hierarchy is the ultimate constraint.</figcaption>
   </figure>
@@ -1844,6 +1854,7 @@ speculative expected accepts     = (1 − α^(γ+1)) / (1 − α)   for acceptan
 </div>
 
 <button id="totop" type="button" aria-label="Back to top" title="Back to top"><span aria-hidden="true">↑</span></button>
+<script src="assets/gsap.min.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

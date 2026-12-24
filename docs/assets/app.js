@@ -120,4 +120,69 @@
     }, { rootMargin: '-12% 0px -72% 0px', threshold: [0, 0.05, 0.2, 0.5] });
     targets.forEach(function (t) { io.observe(t); });
   }
+
+  // Diagram process animation (GSAP): one-shot per figure, functional only,
+  // skipped entirely when the visitor prefers reduced motion.
+  var gsap = window.gsap;
+  var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  if (gsap && 'IntersectionObserver' in window) {
+    var motionOK = motionQuery ? !motionQuery.matches : true;
+    if (motionOK) {
+      var figList = Array.prototype.slice.call(document.querySelectorAll('figure.diagram'));
+      var ARROW_SEL = '.arr, .arrw, .arrg, .arr2';
+      var SKIP_SEL = '.grid, .axis, .dim';
+      var EASE = 'power2.out';
+
+      var animateFigure = function (fig) {
+        if (motionQuery && motionQuery.matches) return;
+        var svg = fig.querySelector('svg');
+        if (!svg) return;
+        var els = Array.prototype.slice.call(svg.querySelectorAll('rect, text, path, line, polyline, circle, ellipse')).filter(function (el) {
+          if (el.closest('defs')) return false;
+          if (el.matches && el.matches(SKIP_SEL)) return false;
+          return true;
+        });
+        if (!els.length) return;
+        var stagger = Math.max(0.014, Math.min(0.045, 1.9 / els.length));
+        var tl = gsap.timeline({ defaults: { ease: EASE } });
+        els.forEach(function (el, i) {
+          var at = i * stagger;
+          var drawable = el.matches && el.matches(ARROW_SEL) && typeof el.getTotalLength === 'function';
+          if (drawable) {
+            var len = el.getTotalLength();
+            if (len > 0) {
+              gsap.set(el, { strokeDasharray: len, strokeDashoffset: len });
+              tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.2 }, at);
+              tl.to(el, { strokeDashoffset: 0, duration: 0.5, ease: 'power1.inOut' }, at);
+              return;
+            }
+          }
+          if (el.hasAttribute('transform')) {
+            tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.4 }, at);
+          } else {
+            tl.fromTo(el, { opacity: 0, y: 5 }, { opacity: 1, y: 0, duration: 0.4 }, at);
+          }
+        });
+      };
+
+      figList.forEach(function (fig) {
+        var seen = false;
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (!en.isIntersecting || seen) return;
+            seen = true;
+            io.unobserve(fig);
+            animateFigure(fig);
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -4% 0px' });
+        io.observe(fig);
+      });
+
+      window.addEventListener('beforeprint', function () {
+        figList.forEach(function (fig) {
+          gsap.set(fig.querySelectorAll('*'), { clearProps: 'all' });
+        });
+      });
+    }
+  }
 })();
