@@ -1,0 +1,38 @@
+{
+  "name": "motion-videos",
+  "version": "1.0.0",
+  "description": "Explainer motion graphics for the How LLMs Actually Get Fast study guide",
+  "repository": {},
+  "license": "UNLICENSED",
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "private": true,
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@remotion/eslint-config-flat": "4.0.551",
+    "@types/react": "19.3.0",
+    "@types/web": "0.0.166",
+    "eslint": "10.15.0",
+    "prettier": "3.8.1",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "upgrade": "remotion upgrade",
+    "lint": "eslint src && tsc",
+    "render:prefill-decode": "remotion render PrefillDecode out/prefill-decode.mp4",
+    "render:roofline": "remotion render Roofline out/roofline.mp4",
+    "render:continuous-batching": "remotion render ContinuousBatching out/continuous-batching.mp4",
+    "encode:web": "node scripts/encode-web.mjs"
+  },
+  "allowScripts": {
+    "esbuild": false
+  }
+}

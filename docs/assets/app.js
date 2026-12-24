@@ -121,99 +121,182 @@
     targets.forEach(function (t) { io.observe(t); });
   }
 
-  // Diagram walkthrough player: Play / Pause / Next with a caption per step.
-  // Elements not yet discussed are dimmed; GSAP animates each reveal and
-  // draws arrows; prefers-reduced-motion swaps states instantly.
+  // Diagram walkthrough: each figure is a small motion-graphics scene.
+  // SVG groups carry data-step="N" (appears at step N and stays) or
+  // data-only="N" (visible only during step N). Arrows draw themselves on,
+  // [data-grow] bars grow from the left, [data-flow] arrows push packets
+  // along the path. prefers-reduced-motion swaps states instantly.
   (function () {
     var guideMap = window.DIAGRAM_GUIDES || {};
     var gsap = window.gsap;
     var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     var figures = Array.prototype.slice.call(document.querySelectorAll('figure.diagram'));
     var players = [];
+    var SVG_NS = 'http://www.w3.org/2000/svg';
+    var HINT = 'Press Play or pick a step to watch how this works.';
 
     function prefersReduced() { return !!(mq && mq.matches); }
-    function stepDuration() { return prefersReduced() ? 0 : 0.4; }
-
-    function samplePoint(svg, el, usePathMid) {
-      try {
-        if (usePathMid && typeof el.getPointAtLength === 'function') {
-          var p = el.getPointAtLength(el.getTotalLength() / 2);
-          return { x: p.x, y: p.y };
-        }
-        var sb = svg.getBoundingClientRect();
-        var vb = svg.viewBox.baseVal;
-        if (!sb.width || !sb.height) return { x: -1, y: -1 };
-        var b = el.getBoundingClientRect();
-        return {
-          x: ((b.left + b.width / 2) - sb.left) * (vb.width / sb.width) + vb.x,
-          y: ((b.top + b.height / 2) - sb.top) * (vb.height / sb.height) + vb.y
-        };
-      } catch (e) { return { x: -1, y: -1 }; }
-    }
 
     figures.forEach(function (fig, idx) {
-      var steps = guideMap[idx + 1] || guideMap[String(idx + 1)];
+      var raw = guideMap[idx + 1] || guideMap[String(idx + 1)];
+      var steps = Array.isArray(raw) ? raw : (raw && raw.steps) || [];
       var svg = fig.querySelector('svg');
-      if (!steps || !steps.length || !svg || !svg.viewBox) return;
-
-      var W = svg.viewBox.baseVal.width || 760;
-      var H = svg.viewBox.baseVal.height || 300;
-      var items = [];
-      Array.prototype.forEach.call(svg.querySelectorAll('rect, text, path, line, polyline, circle, ellipse'), function (el) {
-        if (el.closest('defs')) return;
-        if (el.matches('.grid, .axis')) return;
-        var tag = el.tagName.toLowerCase();
-        var always = false;
-        if (tag === 'rect') {
-          var area = 0;
-          try { area = el.width.baseVal.value * el.height.baseVal.value; } catch (e) {}
-          if (area > 0.22 * W * H) always = true;
-        }
-        var base = parseFloat(window.getComputedStyle(el).opacity);
-        if (isNaN(base)) base = 1;
-        var isArrow = el.matches('.arr, .arrw, .arrg, .arr2') && typeof el.getTotalLength === 'function';
-        var len = 0;
-        if (isArrow) { try { len = el.getTotalLength() || 0; } catch (e) { len = 0; } }
-        items.push({
-          el: el, base: base, always: always, arrow: isArrow && len > 0, len: len,
-          pt: samplePoint(svg, el, isArrow && len > 0),
-          step: always ? -1 : Infinity, shown: true, drawn: true
-        });
+      if (!steps.length || !svg || !svg.viewBox) return;
+      steps = steps.map(function (s) {
+        return { title: s.title || '', say: s.say || '' };
       });
 
-      steps.forEach(function (step, si) {
-        var boxes = (step.boxes || []).slice();
-        if (step.box) boxes.push(step.box);
-        items.forEach(function (it) {
-          if (it.always || it.step !== Infinity) return;
-          for (var b = 0; b < boxes.length; b++) {
-            var bx = boxes[b];
-            if (it.pt.x >= bx[0] && it.pt.x <= bx[2] && it.pt.y >= bx[1] && it.pt.y <= bx[3]) { it.step = si; break; }
-          }
+      // ---- collect scene units (outermost data-step / data-only groups) ----
+      var units = [];
+      Array.prototype.forEach.call(svg.querySelectorAll('[data-step], [data-only]'), function (el) {
+        if (el.parentElement && el.parentElement.closest('[data-step], [data-only]')) return;
+        var stepAttr = parseInt(el.getAttribute('data-step'), 10);
+        var onlyAttr = parseInt(el.getAttribute('data-only'), 10);
+        var u = {
+          el: el,
+          step: isNaN(stepAttr) ? -1 : Math.max(0, stepAttr - 1),
+          only: isNaN(onlyAttr) ? -1 : Math.max(0, onlyAttr - 1),
+          arrows: [], grows: [], flows: []
+        };
+        Array.prototype.forEach.call(el.querySelectorAll('path'), function (p) {
+          if (!p.matches('.arr, .arrw, .arrg, .arra, .arr2')) return;
+          var len = 0;
+          try { len = p.getTotalLength() || 0; } catch (e) {}
+          if (len <= 0) return;
+          var rec = { el: p, len: len };
+          u.arrows.push(rec);
+          if (p.hasAttribute('data-flow')) u.flows.push(rec);
         });
+        Array.prototype.forEach.call(el.querySelectorAll('[data-grow]'), function (g) { u.grows.push(g); });
+        units.push(u);
       });
-      var lastStep = steps.length - 1;
-      items.forEach(function (it) { if (!it.always && it.step === Infinity) it.step = lastStep; });
 
-      // Player UI
+      function unitActive(u, k) {
+        if (k < 0) return true;
+        if (u.only >= 0) return u.only === k;
+        return u.step <= k;
+      }
+      function unitEntering(u, k, prev) {
+        if (k < 0 || prev === k) return false;
+        if (u.only >= 0) return u.only === k;
+        return u.step === k;
+      }
+      function unitTarget(u, k) {
+        if (k < 0) return 1;
+        if (u.only >= 0) return u.only === k ? 1 : 0;
+        if (u.step === k) return 1;
+        return u.step < k ? 0.34 : 0.13;
+      }
+
+      // ---- flow packets along [data-flow] arrows ----
+      var flowTweens = [];
+      var flowPaused = false;
+      var flowToken = 0;
+
+      function stopFlows() {
+        flowToken += 1;
+        flowTweens.forEach(function (t) { t.kill(); });
+        flowTweens = [];
+        flowPaused = false;
+        Array.prototype.forEach.call(svg.querySelectorAll('.flow-dot'), function (n) { n.remove(); });
+      }
+
+      function startFlows(k) {
+        stopFlows();
+        if (prefersReduced() || !gsap || k < 0) return;
+        var token = flowToken;
+        units.forEach(function (u) {
+          if (!u.flows.length) return;
+          var activeNow = u.only >= 0 ? u.only === k : u.step === k;
+          if (!activeNow) return;
+          u.flows.forEach(function (rec, ai) {
+            for (var n = 0; n < 2; n++) {
+              var dot = document.createElementNS(SVG_NS, 'circle');
+              dot.setAttribute('r', '3.4');
+              dot.setAttribute('class', 'flow-dot');
+              dot.style.opacity = '0';
+              svg.appendChild(dot);
+              var proxy = { t: 0 };
+              var dur = rec.len > 300 ? 2.1 : 1.45;
+              var tween = gsap.to(proxy, {
+                t: 1,
+                duration: dur,
+                ease: 'none',
+                repeat: -1,
+                delay: n * dur * 0.5 + ai * 0.22,
+                onUpdate: (function (dot, rec, proxy) {
+                  return function () {
+                    if (token !== flowToken) return;
+                    var pt = rec.el.getPointAtLength(proxy.t * rec.len);
+                    dot.setAttribute('cx', pt.x);
+                    dot.setAttribute('cy', pt.y);
+                    dot.style.opacity = String(Math.sin(Math.PI * proxy.t) * 0.95);
+                  };
+                })(dot, rec, proxy)
+              });
+              flowTweens.push(tween);
+            }
+          });
+        });
+      }
+      function pauseFlows() {
+        if (flowPaused) return;
+        flowPaused = true;
+        flowTweens.forEach(function (t) { t.pause(); });
+      }
+      function resumeFlows() {
+        if (!flowPaused) return;
+        flowPaused = false;
+        flowTweens.forEach(function (t) { t.resume(); });
+      }
+
+      // ---- player UI ----
       var wrap = document.createElement('div');
       wrap.className = 'fig-player';
-      wrap.setAttribute('role', 'group');
-      wrap.setAttribute('aria-label', 'Diagram walkthrough');
-      var playBtn = document.createElement('button'); playBtn.type = 'button'; playBtn.className = 'fig-play'; playBtn.textContent = 'Play';
-      var backBtn = document.createElement('button'); backBtn.type = 'button'; backBtn.className = 'fig-back'; backBtn.textContent = 'Back';
-      var nextBtn = document.createElement('button'); nextBtn.type = 'button'; nextBtn.className = 'fig-next'; nextBtn.textContent = 'Next';
-      var count = document.createElement('span'); count.className = 'fig-count';
+      var bar = document.createElement('div');
+      bar.className = 'fig-bar';
+
+      var playBtn = document.createElement('button');
+      playBtn.type = 'button'; playBtn.className = 'fig-play'; playBtn.textContent = 'Play';
+      var backBtn = document.createElement('button');
+      backBtn.type = 'button'; backBtn.className = 'fig-back'; backBtn.textContent = 'Back';
+      var nextBtn = document.createElement('button');
+      nextBtn.type = 'button'; nextBtn.className = 'fig-next'; nextBtn.textContent = 'Next';
+
+      var ticks = document.createElement('div');
+      ticks.className = 'fig-ticks';
+      ticks.setAttribute('role', 'group');
+      ticks.setAttribute('aria-label', 'Diagram steps');
+      var tickBtns = steps.map(function (s, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'fig-tick';
+        b.textContent = String(i + 1);
+        b.setAttribute('aria-label', 'Step ' + (i + 1) + (s.title ? ': ' + s.title : ''));
+        b.addEventListener('click', function () { jumpTo(i); });
+        ticks.appendChild(b);
+        return b;
+      });
+
+      var count = document.createElement('span');
+      count.className = 'fig-count';
+
+      bar.appendChild(playBtn); bar.appendChild(backBtn); bar.appendChild(nextBtn);
+      bar.appendChild(ticks); bar.appendChild(count);
+
       var note = document.createElement('p');
       note.className = 'fig-note';
       note.setAttribute('aria-live', 'polite');
       note.setAttribute('aria-atomic', 'true');
-      wrap.appendChild(playBtn); wrap.appendChild(backBtn); wrap.appendChild(nextBtn); wrap.appendChild(count); wrap.appendChild(note);
+      var noteTitle = document.createElement('b');
+      noteTitle.className = 'fig-note-title';
+      var noteBody = document.createElement('span');
+      note.appendChild(noteTitle); note.appendChild(noteBody);
+
+      wrap.appendChild(bar); wrap.appendChild(note);
       var cap = fig.querySelector('figcaption');
       if (cap && cap.parentNode === fig) fig.insertBefore(wrap, cap); else fig.appendChild(wrap);
 
-      var DIM = 0.22;
-      var HINT = 'Press Play to walk through how this works.';
       var idxNow = -1, timerId = null, playing = false;
 
       function clearTimer() { if (timerId) { clearTimeout(timerId); timerId = null; } }
@@ -221,202 +304,173 @@
         if (off) btn.setAttribute('aria-disabled', 'true');
         else btn.removeAttribute('aria-disabled');
       }
-      function syncButtons() {
-        markOff(backBtn, idxNow <= 0);
-        if (idxNow < 0) nextBtn.removeAttribute('aria-disabled');
-        else markOff(nextBtn, idxNow >= steps.length - 1);
+      function renderNote(k) {
+        noteTitle.textContent = k >= 0 && steps[k].title ? steps[k].title : '';
+        noteBody.textContent = k >= 0 ? steps[k].say : HINT;
+        count.textContent = k < 0 ? steps.length + ' steps' : 'Step ' + (k + 1) + ' of ' + steps.length;
+        tickBtns.forEach(function (b, i) {
+          b.classList.toggle('done', k >= 0 && i < k);
+          b.classList.toggle('now', i === k);
+          if (i === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+        });
+        markOff(backBtn, k <= 0);
+        markOff(nextBtn, k >= steps.length - 1);
+        markOff(playBtn, false);
       }
 
-      function tweenOpacity(el, value, d, from) {
-        if (gsap && d > 0) {
-          if (from != null) gsap.fromTo(el, { opacity: from }, { opacity: value, duration: d, ease: 'power2.out', overwrite: 'auto' });
-          else gsap.to(el, { opacity: value, duration: d, ease: 'power2.out', overwrite: 'auto' });
+      function clearArrow(rec) {
+        if (gsap) gsap.killTweensOf(rec.el);
+        rec.el.style.strokeDasharray = '';
+        rec.el.style.strokeDashoffset = '';
+        rec.el.style.opacity = '';
+      }
+      function hideArrow(rec) {
+        if (gsap) gsap.killTweensOf(rec.el);
+        rec.el.style.strokeDasharray = rec.len;
+        rec.el.style.strokeDashoffset = rec.len;
+        rec.el.style.opacity = '0';
+      }
+
+      function applyUnit(u, k, prev, animate) {
+        var op = unitTarget(u, k);
+        var active = unitActive(u, k);
+        var entering = animate && !prefersReduced() && unitEntering(u, k, prev);
+        var anim = animate && !prefersReduced() && gsap;
+
+        if (anim) {
+          if (entering) {
+            gsap.fromTo(u.el, { opacity: Math.min(op, 0.2) }, { opacity: op, duration: 0.4, ease: 'power2.out', overwrite: 'auto' });
+            if (u.only < 0) gsap.fromTo(u.el, { y: 7 }, { y: 0, duration: 0.55, ease: 'power3.out', overwrite: 'auto' });
+          } else {
+            gsap.to(u.el, { opacity: op, duration: 0.4, ease: 'power2.out', overwrite: 'auto' });
+          }
         } else {
-          if (gsap) gsap.killTweensOf(el);
-          el.style.opacity = value;
+          if (gsap) gsap.killTweensOf(u.el);
+          u.el.style.opacity = op === 1 ? '' : String(op);
+          if (gsap) gsap.set(u.el, { y: 0 });
         }
-      }
 
-      function clearArrow(it) {
-        if (gsap) gsap.killTweensOf(it.el);
-        it.el.style.strokeDasharray = '';
-        it.el.style.strokeDashoffset = '';
-      }
-
-      function paint(i, animate) {
-        var d = animate ? stepDuration() : 0;
-        items.forEach(function (it) {
-          var on = it.always || it.step <= i;
-          if (it.arrow) {
-            if (on) {
-              if (!it.drawn) {
-                it.drawn = true;
-                if (gsap && d > 0) {
-                  gsap.killTweensOf(it.el);
-                  gsap.set(it.el, { strokeDasharray: it.len, strokeDashoffset: it.len });
-                  gsap.fromTo(it.el, { opacity: Math.min(it.base, it.base * DIM) }, { opacity: it.base, duration: d, ease: 'power2.out', overwrite: 'auto' });
-                  gsap.to(it.el, { strokeDashoffset: 0, duration: Math.max(0.45, d * 1.25), ease: 'power1.inOut', overwrite: 'auto' });
-                } else {
-                  clearArrow(it);
-                  it.el.style.opacity = it.base;
-                }
-              } else {
-                tweenOpacity(it.el, it.base, d);
-              }
+        u.arrows.forEach(function (rec) {
+          if (active) {
+            if (entering && anim) {
+              gsap.killTweensOf(rec.el);
+              rec.el.style.opacity = '';
+              gsap.set(rec.el, { strokeDasharray: rec.len, strokeDashoffset: rec.len });
+              gsap.to(rec.el, { strokeDashoffset: 0, duration: 0.8, ease: 'power2.inOut', overwrite: 'auto' });
             } else {
-              it.drawn = false;
-              if (gsap && d > 0) {
-                gsap.killTweensOf(it.el);
-                gsap.set(it.el, { strokeDasharray: it.len, strokeDashoffset: it.len });
-                gsap.to(it.el, { opacity: it.base * DIM, duration: d, ease: 'power2.out', overwrite: 'auto' });
-              } else {
-                if (gsap) gsap.killTweensOf(it.el);
-                it.el.style.strokeDasharray = it.len;
-                it.el.style.strokeDashoffset = it.len;
-                it.el.style.opacity = it.base * DIM;
-              }
-            }
-            it.shown = on;
-            return;
-          }
-          if (on) {
-            var fromHidden = !it.shown && !it.always;
-            it.shown = true;
-            if (gsap && d > 0 && fromHidden) tweenOpacity(it.el, it.base, d, it.base * DIM);
-            else tweenOpacity(it.el, it.base, d);
-          } else {
-            it.shown = false;
-            tweenOpacity(it.el, it.base * DIM, d);
-          }
-        });
-        note.textContent = steps[i].say;
-        count.textContent = 'Step ' + (i + 1) + ' of ' + steps.length;
-        syncButtons();
-      }
-
-      function begin() {
-        var d = stepDuration();
-        items.forEach(function (it) {
-          if (gsap) gsap.killTweensOf(it.el);
-          it.shown = !!(it.always || it.step === 0);
-          if (it.arrow) {
-            it.drawn = it.shown;
-            if (it.shown) {
-              clearArrow(it);
-              it.el.style.opacity = it.base;
-            } else if (gsap && d > 0) {
-              gsap.set(it.el, { strokeDasharray: it.len, strokeDashoffset: it.len, opacity: it.base * DIM });
-            } else {
-              it.el.style.strokeDasharray = it.len;
-              it.el.style.strokeDashoffset = it.len;
-              it.el.style.opacity = it.base * DIM;
+              clearArrow(rec);
             }
           } else {
-            var target = it.always || it.step === 0 ? it.base : it.base * DIM;
-            if (gsap && d > 0) gsap.to(it.el, { opacity: target, duration: d, ease: 'power2.out', overwrite: 'auto' });
-            else it.el.style.opacity = target;
+            hideArrow(rec);
           }
         });
-        idxNow = 0;
-        note.textContent = steps[0].say;
-        count.textContent = 'Step 1 of ' + steps.length;
-        syncButtons();
+
+        u.grows.forEach(function (g) {
+          var show = k < 0 || active;
+          if (anim) {
+            if (show && entering) {
+              gsap.fromTo(g, { scaleX: 0, transformOrigin: 'left center' }, { scaleX: 1, duration: 0.85, ease: 'power3.out', overwrite: 'auto' });
+            } else {
+              gsap.to(g, { scaleX: show ? 1 : 0, transformOrigin: 'left center', duration: 0.45, ease: 'power2.out', overwrite: 'auto' });
+            }
+          } else {
+            if (gsap) gsap.killTweensOf(g);
+            g.style.transform = show ? '' : 'scaleX(0)';
+            if (g.style.transformBox === undefined) g.style.transformOrigin = 'left center';
+          }
+        });
       }
 
+      function go(k, animate) {
+        var prev = idxNow;
+        idxNow = k;
+        units.forEach(function (u) { applyUnit(u, k, prev, animate); });
+        stopFlows();
+        startFlows(k);
+        renderNote(k);
+      }
+
+      function stopAuto() {
+        clearTimer();
+        playing = false;
+        playBtn.textContent = idxNow >= steps.length - 1 && idxNow >= 0 ? 'Replay' : 'Play';
+      }
       function finish() {
         clearTimer();
         playing = false;
         playBtn.textContent = 'Replay';
-        syncButtons();
       }
-
-      function pauseAuto() {
-        if (!playing) return;
-        playing = false;
-        clearTimer();
-        playBtn.textContent = idxNow >= steps.length - 1 ? 'Replay' : 'Play';
+      function readingMs(k) {
+        var words = ((steps[k].title || '') + ' ' + (steps[k].say || '')).trim().split(/\s+/).length;
+        return Math.min(11000, Math.max(2800, words * 270 + 1300));
       }
-
       function schedule() {
         clearTimer();
         if (!playing) return;
-        var txt = steps[idxNow].say || '';
-        var words = txt.trim().split(/\s+/).length;
-        var ms = Math.min(12000, Math.max(3200, words * 300 + 1500));
         timerId = setTimeout(function () {
           timerId = null;
           if (!playing) return;
           if (idxNow >= steps.length - 1) { finish(); return; }
-          idxNow += 1;
-          paint(idxNow, true);
+          go(idxNow + 1, true);
           if (idxNow >= steps.length - 1) finish(); else schedule();
-        }, ms);
+        }, readingMs(idxNow));
       }
 
       var api = {
-        pause: function () { pauseAuto(); },
+        pause: function () { stopAuto(); },
         reset: function () {
-          clearTimer(); playing = false; idxNow = -1;
-          items.forEach(function (it) {
-            if (gsap) gsap.killTweensOf(it.el);
-            it.el.style.opacity = '';
-            if (it.arrow) { it.el.style.strokeDasharray = ''; it.el.style.strokeDashoffset = ''; }
-          });
+          stopAuto();
+          flowPaused = false;
+          go(-1, false);
           playBtn.textContent = 'Play';
-          syncButtons();
-          count.textContent = steps.length + ' steps';
-          note.textContent = HINT;
         }
       };
       players.push(api);
 
       playBtn.addEventListener('click', function () {
-        if (playing) { pauseAuto(); return; }
+        if (playing) { stopAuto(); return; }
         players.forEach(function (p) { if (p !== api) p.pause(); });
-        if (idxNow < 0 || idxNow >= steps.length - 1) begin();
+        if (idxNow < 0 || idxNow >= steps.length - 1) go(0, true);
         playing = true;
         playBtn.textContent = 'Pause';
-        syncButtons();
         schedule();
       });
 
       backBtn.addEventListener('click', function () {
         if (idxNow <= 0) return;
-        pauseAuto();
-        idxNow -= 1;
-        paint(idxNow, true);
-        playBtn.textContent = 'Play';
+        stopAuto();
+        go(idxNow - 1, true);
       });
 
       nextBtn.addEventListener('click', function () {
-        if (nextBtn.getAttribute('aria-disabled') === 'true') return;
-        if (idxNow < 0) {
-          players.forEach(function (p) { if (p !== api) p.pause(); });
-          begin();
-          playing = false;
-          playBtn.textContent = 'Play';
-          return;
-        }
-        pauseAuto();
-        idxNow += 1;
-        paint(idxNow, true);
-        if (idxNow >= steps.length - 1) finish();
-        else playBtn.textContent = 'Play';
+        if (idxNow >= steps.length - 1) return;
+        stopAuto();
+        players.forEach(function (p) { if (p !== api) p.pause(); });
+        go(idxNow < 0 ? 0 : idxNow + 1, true);
       });
 
-      document.addEventListener('visibilitychange', function () { if (document.hidden) api.pause(); });
+      function jumpTo(i) {
+        stopAuto();
+        players.forEach(function (p) { if (p !== api) p.pause(); });
+        go(i, true);
+      }
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) { api.pause(); pauseFlows(); }
+        else resumeFlows();
+      });
       window.addEventListener('pagehide', function () { api.pause(); });
       if ('IntersectionObserver' in window) {
         var pio = new IntersectionObserver(function (entries) {
-          entries.forEach(function (en) { if (!en.isIntersecting) api.pause(); });
+          entries.forEach(function (en) {
+            if (en.isIntersecting) resumeFlows();
+            else { api.pause(); pauseFlows(); }
+          });
         }, { threshold: 0 });
         pio.observe(fig);
       }
 
-      markOff(backBtn, true);
-      markOff(nextBtn, false);
-      count.textContent = steps.length + ' steps';
-      note.textContent = HINT;
+      go(-1, false);
     });
 
     window.addEventListener('beforeprint', function () {
