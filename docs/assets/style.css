@@ -177,13 +177,61 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 #nav-toggle:active { background: var(--accent-soft); }
 
 .sidebar nav { display: block; }
-.sidebar .part {
-  margin: 22px 0 6px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid var(--rule);
-  font-size: 11px;
+.sidebar .toc-chapter { border-bottom: 1px solid var(--rule); }
+.sidebar .toc-chapter:first-of-type { border-top: 1px solid var(--rule-strong); }
+.sidebar .toc-chapter:last-of-type { border-bottom: none; }
+.sidebar .toc-chapter > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 10px 0;
+  list-style: none;
+  font-size: 12.5px;
   font-weight: 700;
-  color: var(--ink2);
+  line-height: 1.25;
+  color: var(--ink);
+}
+.sidebar .toc-chapter > summary::-webkit-details-marker { display: none; }
+.sidebar .toc-chapter > summary::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-right: 1.5px solid var(--control);
+  border-bottom: 1.5px solid var(--control);
+  transform: rotate(45deg);
+  transition: transform .15s ease;
+}
+.sidebar .toc-chapter[open] > summary::after { transform: rotate(-135deg); }
+.sidebar .toc-chapter > summary:hover { color: var(--accent); }
+.sidebar .toc-chapter > summary:hover::after { border-color: var(--accent); }
+.sidebar .toc-chapter.has-active > summary { color: var(--accent); }
+.sidebar .toc-num {
+  flex: 0 0 20px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.sidebar .toc-chapter.has-active .toc-num { color: var(--accent); }
+.sidebar .toc-name { flex: 1; }
+.sidebar .toc-topics { padding: 0 0 9px; }
+.sidebar .toc-topics .part {
+  margin: 14px 0 4px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.sidebar .toc-topics .part:first-child { margin-top: 2px; }
+.sidebar .toc-ref-wrap {
+  margin-top: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--rule-strong);
 }
 .sidebar nav a {
   display: flex;
@@ -203,6 +251,16 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
   background: var(--accent-soft);
   border-left-color: var(--accent);
 }
+.sidebar nav a.toc-main { font-weight: 600; }
+.sidebar nav a.toc-sub {
+  margin: 0;
+  padding: 4px 8px 4px 21px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.sidebar nav a.toc-sub:hover { color: var(--accent); background: var(--panel); }
+.sidebar nav a.toc-sub.active { color: var(--accent); font-weight: 700; background: var(--accent-soft); }
 .sidebar .num {
   flex: 0 0 18px;
   color: var(--muted);
@@ -367,17 +425,65 @@ main {
 code { font-family: var(--mono); font-size: .86em; background: var(--code); border-radius: 2px; padding: 1px 4px; }
 .eq code { background: none; padding: 0; }
 
-/* ---------- part openers ---------- */
-.part-head { margin: 76px 0 6px; padding-top: 22px; border-top: 2px solid var(--ink); }
-.part-head .kicker { font-family: var(--sans); font-size: 12px; font-weight: 700; color: var(--accent); margin: 0 0 6px; }
+/* ---------- chapter openers ---------- */
+.chapter-head {
+  margin: 92px 0 22px;
+  padding-top: 18px;
+  border-top: 3px double var(--ink);
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  column-gap: 24px;
+  align-items: start;
+}
+.chapter-mark {
+  border-right: 1px solid var(--rule-strong);
+  padding-right: 16px;
+  color: var(--muted);
+  line-height: 1.1;
+}
+.chapter-mark span {
+  display: block;
+  font-family: var(--sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.chapter-mark b {
+  font-family: var(--serif);
+  font-size: 46px;
+  font-weight: 700;
+  letter-spacing: -.04em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.chapter-head h2 {
+  font-family: var(--serif);
+  font-size: clamp(32px, 4vw, 46px);
+  line-height: 1.05;
+  letter-spacing: -.025em;
+  margin: 0 0 10px;
+}
+.chapter-head p {
+  color: var(--ink2);
+  font-size: 18px;
+  max-width: 58ch;
+  margin: 0;
+}
+.chapter-head + .part-head { margin-top: 28px; border-top-width: 1px; }
+
+/* ---------- part openers within a chapter ---------- */
+.part-head { margin: 54px 0 6px; padding-top: 16px; border-top: 1px solid var(--rule-strong); }
+.part-head .kicker { font-family: var(--sans); font-size: 11.5px; font-weight: 700; color: var(--accent); margin: 0 0 5px; }
 .part-head h2 {
   font-family: var(--serif);
-  font-size: clamp(26px, 3.2vw, 36px);
-  line-height: 1.15;
-  letter-spacing: -.015em;
-  margin: 0 0 8px;
+  font-size: clamp(22px, 2.5vw, 28px);
+  line-height: 1.2;
+  letter-spacing: -.012em;
+  margin: 0 0 6px;
 }
-.part-head p { color: var(--ink2); font-size: 17px; max-width: 60ch; margin: 0 0 8px; }
+.part-head p { color: var(--ink2); font-size: 16px; max-width: 62ch; margin: 0 0 8px; }
 
 /* ---------- numbered steps ---------- */
 section.step { position: relative; margin-top: 44px; padding-top: 34px; border-top: 1px solid var(--rule); }
@@ -840,6 +946,8 @@ footer a { color: var(--accent); }
   .sidebar nav { display: none; margin-top: 8px; }
   .sidebar nav.open { display: block; }
   .sidebar .part { margin-top: 14px; }
+  .sidebar .toc-chapter > summary { min-height: 44px; }
+  .sidebar .toc-topics .part { margin-top: 10px; }
   .sidebar nav a {
     min-height: 44px;
     align-items: center;
@@ -848,6 +956,7 @@ footer a { color: var(--accent); }
     font-size: 14px;
     border-left-width: 3px;
   }
+  .sidebar nav a.toc-sub { padding: 0 10px 0 24px; font-size: 13.5px; }
   .sidebar .tools { margin-top: 14px; }
   .sidebar .tools button { min-height: 44px; }
 
@@ -869,7 +978,23 @@ footer a { color: var(--accent); }
   .callout { grid-template-columns: 1fr; row-gap: 2px; }
   .callout > * { grid-column: 1; }
   .callout > .ct { grid-row: auto; padding-top: 0; }
-  .part-head { margin-top: 56px; }
+  .part-head { margin-top: 40px; }
+  .chapter-head {
+    margin-top: 56px;
+    grid-template-columns: 1fr;
+    row-gap: 6px;
+  }
+  .chapter-mark {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    border-right: none;
+    padding-right: 0;
+  }
+  .chapter-mark span { margin-bottom: 0; }
+  .chapter-mark b { font-size: 28px; }
+  .chapter-head p { font-size: 17px; }
+  .chapter-head + .part-head { margin-top: 22px; }
   section.step { margin-top: 34px; padding-top: 26px; }
 }
 

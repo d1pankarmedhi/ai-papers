@@ -6,7 +6,7 @@
 
 <p><a href="docs/index.html"><b>Study companion:</b> How LLMs Actually Get Fast: inference from first principles with annotated diagrams, plus the rest of the collection’s categories (model methods, data, speech, vision, prompting, engineering)</a></p>
 
-[![Papers](https://img.shields.io/badge/papers-53-2f6feb?style=flat)](#contents)
+[![Papers](https://img.shields.io/badge/papers-132-2f6feb?style=flat)](#contents)
 [![arXiv](https://img.shields.io/badge/source-arXiv-B31B1B?logo=arxiv&logoColor=white)](https://arxiv.org)
 [![Stars](https://img.shields.io/github/stars/d1pankarmedhi/ai-papers?style=flat&logo=github&label=stars)](https://github.com/d1pankarmedhi/ai-papers/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/d1pankarmedhi/ai-papers?style=flat)](https://github.com/d1pankarmedhi/ai-papers/commits/main)
@@ -19,6 +19,8 @@
 - [Data and Evaluation](#data-and-evaluation)
 - [LLM](#llm)
   - [Embedding](#embedding)
+  - [Architecture and Pretraining](#architecture-and-pretraining)
+  - [Alignment and Adaptation](#alignment-and-adaptation)
   - [Reinforcement Learning](#reinforcement-learning)
   - [Security](#security)
   - [Recursion](#recursion)
@@ -27,8 +29,10 @@
   - [Speech to Text](#speech-to-text)
   - [Text to Speech](#text-to-speech)
 - [Vision](#vision)
+  - [Backbones and Representation](#backbones-and-representation)
   - [OCR](#ocr)
   - [Image Enhancement](#image-enhancement)
+  - [Perception and Multimodal](#perception-and-multimodal)
   - [Image Generation](#image-generation)
 - [Optimization](#optimization)
   - [Prompt Engineering](#prompt-engineering)
@@ -61,6 +65,58 @@
 
   > Surveys the different datasets used for training large language models.
 
+- Raffel, Colin, et al. "**Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer.**" JMLR 21.140 (2020). [Paper](https://arxiv.org/abs/1910.10683)
+
+  > Introduces T5 and the Colossal Clean Crawled Corpus (C4), making a transparent text-to-text framework and web-cleaning recipe the baseline for pretraining-data work.
+
+- Gao, Leo, et al. "**The Pile: An 800GB Dataset of Diverse Text for Language Modeling.**" arXiv:2101.00027 (2020). [Paper](https://arxiv.org/abs/2101.00027)
+
+  > An 825 GiB, 22-domain corpus that established domain-diverse pretraining data as a research standard.
+
+- Penedo, Guilherme, et al. "**The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale.**" NeurIPS Datasets and Benchmarks (2024). [Paper](https://arxiv.org/abs/2406.17557)
+
+  > A 15T-token Common Crawl corpus with documented filtering and deduplication ablations, plus FineWeb-Edu, which improves knowledge and reasoning benchmarks.
+
+- Soldaini, Luca, et al. "**Dolma: an Open Corpus of Three Trillion Tokens for Language Model Pretraining Research.**" ACL (2024). [Paper](https://arxiv.org/abs/2402.00159)
+
+  > A fully documented, open 3T-token corpus and curation toolkit that makes pretraining data recipes reproducible.
+
+- Lee, Katherine, et al. "**Deduplicating Training Data Makes Language Models Better.**" ACL (2022). [Paper](https://arxiv.org/abs/2107.06499)
+
+  > Combines suffix-array exact substring deduplication with MinHash near-duplicate removal, cutting verbatim memorization about tenfold and removing train-test overlap.
+
+- Wang, Yizhong, et al. "**Self-Instruct: Aligning Language Models with Self-Generated Instructions.**" ACL (2023). [Paper](https://arxiv.org/abs/2212.10560)
+
+  > Bootstraps instruction-tuning data from a model's own generations, filtering invalid or overly similar examples.
+
+- Hendrycks, Dan, et al. "**Measuring Massive Multitask Language Understanding.**" ICLR (2021). [Paper](https://arxiv.org/abs/2009.03300)
+
+  > A 57-subject multiple-choice benchmark spanning STEM, law, medicine, humanities and social sciences; the canonical general-knowledge benchmark for LLMs.
+
+- Liang, Percy, et al. "**Holistic Evaluation of Language Models.**" TMLR (2023). [Paper](https://arxiv.org/abs/2211.09110)
+
+  > Evaluates many models across scenarios and seven metrics under standardized conditions, arguing for multi-metric, transparent evaluation.
+
+- Cobbe, Karl, et al. "**Training Verifiers to Solve Math Word Problems.**" arXiv:2110.14168 (2021). [Paper](https://arxiv.org/abs/2110.14168)
+
+  > 8.5K grade-school math word problems with step-by-step solutions; introduced verifier-based reranking and became a standard reasoning benchmark.
+
+- Hendrycks, Dan, et al. "**Measuring Mathematical Problem Solving With the MATH Dataset.**" NeurIPS Datasets and Benchmarks (2021). [Paper](https://arxiv.org/abs/2103.03874)
+
+  > 12.5K competition-level math problems with full step-by-step solutions, exposing how hard mathematical reasoning remained for scale alone.
+
+- Gao, Leo, et al. "**A Framework for Few-Shot Language Model Evaluation.**" Zenodo (2021). [Paper](https://zenodo.org/records/5371629) · [Code](https://github.com/EleutherAI/lm-evaluation-harness)
+
+  > The open-source harness behind standardized few-shot evaluation of autoregressive LMs across benchmarks and public leaderboards.
+
+- Zheng, Lianmin, et al. "**Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena.**" NeurIPS Datasets and Benchmarks (2023). [Paper](https://arxiv.org/abs/2306.05685)
+
+  > Shows strong LLM judges agree with human preferences over 80% of the time while documenting position, verbosity and self-enhancement biases; introduces MT-Bench and Chatbot Arena.
+
+- Deng, Chunyuan, et al. "**Investigating Data Contamination in Modern Benchmarks for Large Language Models.**" NAACL (2024). [Paper](https://arxiv.org/abs/2311.09783)
+
+  > Proposes retrieval-based overlap detection and TS-Guessing, showing benchmark scores can be inflated by test-set contamination.
+
 ## LLM
 
 ### Embedding
@@ -84,12 +140,80 @@
 
   </details>
 
+### Architecture and Pretraining
+
+- Vaswani, Ashish, et al. "**Attention Is All You Need.**" NeurIPS (2017). [Paper](https://arxiv.org/abs/1706.03762)
+
+  > Replaces recurrence with scaled dot-product multi-head self-attention, the substrate every later method in this collection modifies.
+
+- Brown, Tom B., et al. "**Language Models are Few-Shot Learners.**" NeurIPS (2020). [Paper](https://arxiv.org/abs/2005.14165)
+
+  > Shows that scale plus next-token pretraining yields in-context and few-shot learning without gradient updates.
+
+- Kaplan, Jared, et al. "**Scaling Laws for Neural Language Models.**" arXiv:2001.08361 (2020). [Paper](https://arxiv.org/abs/2001.08361)
+
+  > Loss falls as a power law in parameters, data and compute over more than seven orders of magnitude, making model size a predictable budget line.
+
+- Hoffmann, Jordan, et al. "**Training Compute-Optimal Large Language Models.**" NeurIPS (2022). [Paper](https://arxiv.org/abs/2203.15556)
+
+  > Shows parameters and training tokens should scale roughly equally (~20 tokens per parameter), so most contemporaneous models were badly undertrained; Chinchilla 70B beats Gopher 280B at equal FLOPs.
+
+- Fedus, William, Zoph, Barret, and Noam Shazeer. "**Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity.**" JMLR 23.120 (2022). [Paper](https://arxiv.org/abs/2101.03961)
+
+  > Simplifies mixture-of-experts routing to top-1 expert selection plus a load-balancing loss, decoupling total parameters from per-token FLOPs.
+
+- Shazeer, Noam. "**Fast Transformer Decoding: One Write-Head is All You Need.**" arXiv:1911.02150 (2019). [Paper](https://arxiv.org/abs/1911.02150)
+
+  > Multi-query attention shares one K/V head across query heads, slashing incremental-decoding memory bandwidth.
+
+- Ainslie, Joshua, et al. "**GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints.**" EMNLP (2023). [Paper](https://arxiv.org/abs/2305.13245)
+
+  > Group-query attention interpolates between MHA and MQA by sharing KV heads across groups of query heads, and shows MHA checkpoints can be uptrained to GQA using ~5% of pretraining compute.
+
+- Gu, Albert, and Tri Dao. "**Mamba: Linear-Time Sequence Modeling with Selective State Spaces.**" arXiv:2312.00752 (2023). [Paper](https://arxiv.org/abs/2312.00752)
+
+  > Makes state-space model parameters input-dependent, giving linear-time sequence modeling with attention-like recall and quality.
+
+- Peng, Bowen, et al. "**YaRN: Efficient Context Window Extension of Large Language Models.**" ICLR (2024). [Paper](https://arxiv.org/abs/2309.00071)
+
+  > Extends RoPE context windows with NTK-by-parts frequency scaling and attention temperature scaling, using far fewer tokens than prior methods.
+
+### Alignment and Adaptation
+
+- Ouyang, Long, et al. "**Training Language Models to Follow Instructions with Human Feedback.**" NeurIPS (2022). [Paper](https://arxiv.org/abs/2203.02155)
+
+  > Defines the InstructGPT pipeline (SFT, then a reward model, then PPO with a KL penalty) and shows a 1.3B aligned model is preferred to a 175B base model.
+
+- Rafailov, Rafael, et al. "**Direct Preference Optimization: Your Language Model is Secretly a Reward Model.**" NeurIPS (2023). [Paper](https://arxiv.org/abs/2305.18290)
+
+  > Shows the KL-constrained RLHF objective has a closed-form reparameterization, collapsing it into a preference-ranking classification loss with no reward model or sampling loop.
+
+- Hu, Edward J., et al. "**LoRA: Low-Rank Adaptation of Large Language Models.**" ICLR (2022). [Paper](https://arxiv.org/abs/2106.09685)
+
+  > Freezes base weights and learns a low-rank update BA, cutting trainable parameters roughly 10,000x for GPT-3 with no added inference latency once merged.
+
+- Wei, Jason, et al. "**Finetuned Language Models Are Zero-Shot Learners.**" ICLR (2022). [Paper](https://arxiv.org/abs/2109.01652)
+
+  > Shows instruction tuning across many tasks phrased as instructions yields strong zero-shot generalization to unseen tasks.
+
 ### Reinforcement Learning
 
 - Khatri, Devvrit, et al. "**The Art of Scaling Reinforcement Learning Compute for LLMs.**" arXiv:2510.13786 (2025). [Paper](https://arxiv.org/abs/2510.13786)
 
   > Introduces ScaleRL, a framework for analyzing and scaling RL compute for LLMs,
   > studying design choices across a large-scale training run.
+
+- Shao, Zhihong, et al. "**DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models.**" arXiv:2402.03300 (2024). [Paper](https://arxiv.org/abs/2402.03300)
+
+  > Introduces Group Relative Policy Optimization (GRPO), which drops PPO's value network and uses the average reward of sampled outputs as the baseline.
+
+- DeepSeek-AI, et al. "**DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning.**" arXiv:2501.12948 (2025). [Paper](https://arxiv.org/abs/2501.12948)
+
+  > RL with verifiable rewards elicits long chain-of-thought, self-verification and reflection without supervised reasoning traces.
+
+- Snell, Charlie, et al. "**Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters.**" arXiv:2408.03314 (2024). [Paper](https://arxiv.org/abs/2408.03314)
+
+  > Under a matched FLOPs budget, optimal test-time compute (best-of-N or iterative revision) can beat a ~14x larger model on hard problems.
 
 ### Security
 
@@ -202,6 +326,22 @@
   > Discusses CTC and Transformer-based ASR architectures and proposes a hybrid
   > CTC/attention end-to-end ASR system for better accuracy and performance.
 
+- Baevski, Alexei, et al. "**wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations.**" NeurIPS (2020). [Paper](https://arxiv.org/abs/2006.11477)
+
+  > Masked contrastive pretraining over quantized latent speech units made self-supervised speech representation learning the default for ASR.
+
+- Hsu, Wei-Ning, et al. "**HuBERT: Self-Supervised Speech Representation Learning by Masked Prediction of Hidden Units.**" IEEE/ACM TASLP 29 (2021). [Paper](https://arxiv.org/abs/2106.07447)
+
+  > Replaces contrastive loss with masked prediction of iteratively refined cluster IDs, the direct ancestor of discrete speech units.
+
+- Gulati, Anmol, et al. "**Conformer: Convolution-augmented Transformer for Speech Recognition.**" Interspeech (2020). [Paper](https://arxiv.org/abs/2005.08100)
+
+  > Interleaves self-attention with depthwise convolution to model both global content and local features in one encoder.
+
+- Radford, Alec, et al. "**Robust Speech Recognition via Large-Scale Weak Supervision.**" ICML (2023). [Paper](https://arxiv.org/abs/2212.04356)
+
+  > A single multitask transformer trained on 680k hours of weakly labeled web audio achieves strong zero-shot multilingual ASR and translation.
+
 ### Text to Speech
 
 - Tan, Xu, et al. "**A survey on neural speech synthesis.**" arXiv:2106.15561 (2021). [Paper](https://arxiv.org/abs/2106.15561)
@@ -213,8 +353,53 @@
 
   > Discusses the rapid progress of TTS and the limitations of autoregressive models,
   > presenting non-autoregressive TTS as a solution.
+- van den Oord, Aaron, et al. "**WaveNet: A Generative Model for Raw Audio.**" arXiv:1609.03499 (2016). [Paper](https://arxiv.org/abs/1609.03499)
+
+  > Dilated causal convolutions generate raw waveform samples autoregressively; the origin of neural audio generation and vocoders.
+
+- Shen, Jonathan, et al. "**Natural TTS Synthesis by Conditioning WaveNet on Mel Spectrogram Predictions.**" ICASSP (2018). [Paper](https://arxiv.org/abs/1712.05884)
+
+  > Seq2seq text-to-mel encoder-attention plus a neural vocoder; the two-stage TTS template that FastSpeech and VITS react against.
+
+- Kong, Jungil, et al. "**HiFi-GAN: Generative Adversarial Networks for Efficient and High Fidelity Speech Synthesis.**" NeurIPS (2020). [Paper](https://arxiv.org/abs/2010.05646)
+
+  > Multi-period and multi-scale adversarial waveform generation made GAN vocoders fast and near-human quality.
+
+- Kim, Jaehyeon, et al. "**Conditional Variational Autoencoder with Adversarial Learning for End-to-End Text-to-Speech.**" ICML (2021). [Paper](https://arxiv.org/abs/2106.06103)
+
+  > Single-stage end-to-end TTS combining VAE, normalizing flows, adversarial training and a stochastic duration predictor for one-to-many prosody.
+
+- Borsos, Zalán, et al. "**AudioLM: a Language Modeling Approach to Audio Generation.**" arXiv:2209.03143 (2022). [Paper](https://arxiv.org/abs/2209.03143)
+
+  > Casts audio generation as next-token prediction over semantic and acoustic codec tokens, enabling coherent speech continuations and music.
+
+- Défossez, Alexandre, et al. "**High Fidelity Neural Audio Compression.**" arXiv:2210.13438 (2022). [Paper](https://arxiv.org/abs/2210.13438)
+
+  > Streaming encoder-decoder codec with quantized latents and an adversarial loss; the tokenizer substrate for later audio language models.
 
 ## Vision
+
+### Backbones and Representation
+
+- Krizhevsky, Alex, Sutskever, Ilya, and Geoffrey E. Hinton. "**ImageNet Classification with Deep Convolutional Neural Networks.**" NeurIPS (2012). [Paper](https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)
+
+  > ReLU, dropout and GPU training of a deep CNN on ImageNet; the result that opened the deep-learning era in vision.
+
+- He, Kaiming, et al. "**Deep Residual Learning for Image Recognition.**" CVPR (2016). [Paper](https://arxiv.org/abs/1512.03385)
+
+  > Identity residual connections make very deep networks trainable; the default vision backbone for a decade.
+
+- Dosovitskiy, Alexey, et al. "**An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale.**" ICLR (2021). [Paper](https://arxiv.org/abs/2010.11929)
+
+  > A pure transformer over image patches, pretrained at scale, beats CNNs and removes the convolutional inductive bias.
+
+- Radford, Alec, et al. "**Learning Transferable Visual Models From Natural Language Supervision.**" ICML (2021). [Paper](https://arxiv.org/abs/2103.00020)
+
+  > Contrastive image-text pretraining yields zero-shot classification and the visual encoder behind most later multimodal systems.
+
+- Oquab, Maxime, et al. "**DINOv2: Learning Robust Visual Features without Supervision.**" TMLR (2024). [Paper](https://arxiv.org/abs/2304.07193)
+
+  > Self-supervised ViT features that transfer as a frozen backbone across image-level and dense tasks.
 
 ### OCR
 
@@ -241,6 +426,14 @@
 
   > Introduces PaddleOCR 3.0, an Apache-licensed open-source toolkit for OCR and
   > document parsing.
+
+- Li, Minghao, et al. "**TrOCR: Transformer-based Optical Character Recognition with Pre-trained Models.**" AAAI (2023). [Paper](https://arxiv.org/abs/2109.10282)
+
+  > Encoder-decoder transformer for text recognition built on pretrained image and text transformers.
+
+- Kim, Geewook, et al. "**OCR-free Document Understanding Transformer.**" ECCV (2022). [Paper](https://arxiv.org/abs/2111.15664)
+
+  > Reads and understands documents end-to-end from pixels, motivating the OCR-free and VLM document direction.
 
 ### Image Enhancement
 
@@ -277,6 +470,16 @@
 
   > Presents a deep-learning method for single-image super-resolution called the
   > Super-Resolution Convolutional Neural Network (SRCNN).
+
+### Perception and Multimodal
+
+- Kirillov, Alexander, et al. "**Segment Anything.**" ICCV (2023). [Paper](https://arxiv.org/abs/2304.02643)
+
+  > Promptable segmentation model trained on a billion-mask dataset; defines the foundation-model pattern for dense prediction.
+
+- Liu, Haotian, et al. "**Visual Instruction Tuning.**" NeurIPS (2023). [Paper](https://arxiv.org/abs/2304.08485)
+
+  > Connects a vision encoder to an LLM and instruction-tunes on GPT-4-generated multimodal data; the reference recipe for visual chat models.
 
 ### Image Generation
 
@@ -338,6 +541,22 @@
 
   </details>
 
+- Goodfellow, Ian, et al. "**Generative Adversarial Nets.**" NeurIPS (2014). [Paper](https://arxiv.org/abs/1406.2661)
+
+  > Two-player generator/discriminator training; the framework behind SRGAN, TTSR and much of the restoration literature.
+
+- Ho, Jonathan, Jain, Ajay, and Pieter Abbeel. "**Denoising Diffusion Probabilistic Models.**" NeurIPS (2020). [Paper](https://arxiv.org/abs/2006.11239)
+
+  > Trains a model to reverse a Gaussian noising process, establishing diffusion as the dominant high-quality image generator.
+
+- Song, Jiaming, Meng, Chenlin, and Stefano Ermon. "**Denoising Diffusion Implicit Models.**" ICLR (2021). [Paper](https://arxiv.org/abs/2010.02502)
+
+  > Non-Markovian deterministic sampling cuts diffusion steps 10-50x; the basis of fast schedulers.
+
+- Rombach, Robin, et al. "**High-Resolution Image Synthesis with Latent Diffusion Models.**" CVPR (2022). [Paper](https://arxiv.org/abs/2112.10752)
+
+  > Runs diffusion in a compressed VAE latent space with cross-attention conditioning, making text-to-image tractable.
+
 ## Optimization
 
 ### Prompt Engineering
@@ -361,6 +580,46 @@
   </table>
 
   </details>
+
+- Wei, Jason, et al. "**Chain-of-Thought Prompting Elicits Reasoning in Large Language Models.**" NeurIPS (2022). [Paper](https://arxiv.org/abs/2201.11903)
+
+  > Eliciting intermediate reasoning steps unlocks multi-step reasoning gains in large models.
+
+- Wang, Xuezhi, et al. "**Self-Consistency Improves Chain of Thought Reasoning in Language Models.**" ICLR (2023). [Paper](https://arxiv.org/abs/2203.11171)
+
+  > Samples multiple reasoning paths and takes the majority answer, a training-free decoding strategy that beats greedy chain-of-thought.
+
+- Yao, Shunyu, et al. "**ReAct: Synergizing Reasoning and Acting in Language Models.**" ICLR (2023). [Paper](https://arxiv.org/abs/2210.03629)
+
+  > Interleaving reasoning traces with tool actions lets LLMs ground decisions and recover from errors.
+
+- Yao, Shunyu, et al. "**Tree of Thoughts: Deliberate Problem Solving with Large Language Models.**" NeurIPS (2023). [Paper](https://arxiv.org/abs/2305.10601)
+
+  > Generalizes chain-of-thought to search over thoughts with self-evaluation and backtracking.
+
+- Zhou, Yongchao, et al. "**Large Language Models Are Human-Level Prompt Engineers.**" ICLR (2023). [Paper](https://arxiv.org/abs/2211.01910)
+
+  > An LLM proposes and scores candidate instructions, matching human-written prompts on most benchmark tasks.
+
+- Yang, Chengrun, et al. "**Large Language Models as Optimizers.**" ICLR (2024). [Paper](https://arxiv.org/abs/2309.03409)
+
+  > Describes an optimization problem in natural language and iteratively asks the LLM to propose better solutions.
+
+- Khattab, Omar, et al. "**DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines.**" ICLR (2024). [Paper](https://arxiv.org/abs/2310.03714)
+
+  > Replaces hand-written prompt strings with declarative modules and optimizers that compile a pipeline against a metric.
+
+- Shinn, Noah, et al. "**Reflexion: Language Agents with Verbal Reinforcement Learning.**" NeurIPS (2023). [Paper](https://arxiv.org/abs/2303.11366)
+
+  > Agents store verbal self-reflection over failed trials in memory and improve on later attempts without weight updates.
+
+- Holtzman, Ari, et al. "**The Curious Case of Neural Text Degeneration.**" ICLR (2020). [Paper](https://arxiv.org/abs/1904.09751)
+
+  > Shows maximization and pure sampling both produce degenerate text; nucleus (top-p) sampling truncates the unreliable tail.
+
+- Willard, Brandon T., and Rémi Louf. "**Efficient Guided Generation for Large Language Models.**" arXiv:2307.09702 (2023). [Paper](https://arxiv.org/abs/2307.09702)
+
+  > Formalizes constrained decoding as regex-to-FSM indexing over the vocabulary, making guaranteed-valid structured output cheap.
 
 ### Flash Attention
 
@@ -387,6 +646,10 @@
 
   > Attention kernel for Hopper GPUs that overlaps matmul and softmax via
   > asynchronous execution (TMA, WGMMA) and FP8, reaching higher GPU utilization.
+
+- Dao, Tri. "**FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning.**" ICLR (2024). [Paper](https://arxiv.org/abs/2307.08691)
+
+  > Improves FlashAttention parallelism and work partitioning to approach peak GPU throughput.
 
 ## Inference Engines
 
@@ -529,6 +792,38 @@ Serving systems and the techniques that make LLM inference fast. Jump to an engi
   > Surveys LLM inference engines such as vLLM, TensorRT-LLM, SGLang, TGI and
   > LMDeploy, comparing their optimization and efficiency techniques. Good starting point.
 
+- Zhang, Zhenyu, et al. "**H2O: Heavy-Hitter Oracle for Efficient Generative Inference of Large Language Models.**" NeurIPS (2023). [Paper](https://arxiv.org/abs/2306.14048)
+
+  > Retains a small set of heavy-hitter tokens plus recent tokens, cutting KV cache substantially with little quality loss.
+
+- Xiao, Guangxuan, et al. "**Efficient Streaming Language Models with Attention Sinks.**" ICLR (2024). [Paper](https://arxiv.org/abs/2309.17453)
+
+  > Keeps a few initial attention-sink tokens plus a sliding window for stable streaming generation over millions of tokens.
+
+- Liu, Zirui, et al. "**KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache.**" ICML (2024). [Paper](https://arxiv.org/abs/2402.02750)
+
+  > Per-channel key and per-token value 2-bit quantization shrinks the KV cache several-fold with negligible accuracy loss.
+
+- DeepSeek-AI. "**DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model.**" arXiv:2405.04434 (2024). [Paper](https://arxiv.org/abs/2405.04434)
+
+  > Multi-head Latent Attention compresses KV into a low-rank latent, reporting a 93% KV-cache reduction and much higher generation throughput than DeepSeek 67B.
+
+- Liu, Hao, Zaharia, Matei, and Pieter Abbeel. "**Ring Attention with Blockwise Transformers for Near-Infinite Context.**" ICLR (2024). [Paper](https://arxiv.org/abs/2310.01889)
+
+  > Distributes a long sequence across devices in a ring, overlapping blockwise attention with KV exchange.
+
+- Dao, Tri, et al. "**Flash-Decoding for Long-Context Inference.**" PyTorch Blog (2023). [Blog](https://pytorch.org/blog/flash-decoding/)
+
+  > Splits the KV sequence across SMs with a log-sum-exp combine, fixing decode under-utilization when batch size is small and context is long.
+
+- Dong, Yixin, et al. "**XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models.**" MLSys (2025). [Paper](https://arxiv.org/abs/2411.15100)
+
+  > Splits vocabulary into context-independent prechecked tokens and context-dependent tokens with a persistent stack, making grammar-constrained decoding near-free.
+
+- Rajbhandari, Samyam, et al. "**DeepSpeed-MoE: Advancing Mixture-of-Experts Inference and Training to Power Next-Generation AI Scale.**" ICML (2022). [Paper](https://arxiv.org/abs/2201.05596)
+
+  > MoE training and inference system with expert parallelism, tensor slicing of experts and communication-minimizing architectures.
+
 ## AI&ML Engineering
 
 - Markov, Igor L., et al. "**Looper: An end-to-end ML platform for product decisions.**" KDD, 2022. [Paper](https://arxiv.org/abs/2110.07554)
@@ -548,6 +843,38 @@ Serving systems and the techniques that make LLM inference fast. Jump to an engi
   </table>
 
   </details>
+
+- Lewis, Patrick, et al. "**Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.**" NeurIPS (2020). [Paper](https://arxiv.org/abs/2005.11401)
+
+  > Joins a dense retriever with a seq2seq generator trained end-to-end, treating retrieved passages as latent variables; the canonical RAG paper.
+
+- Malkov, Yu A., and D. A. Yashunin. "**Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs.**" IEEE TPAMI 42.4 (2020). [Paper](https://arxiv.org/abs/1603.09320)
+
+  > A multi-layer proximity graph index for approximate nearest-neighbor search; the default behind most vector databases.
+
+- Johnson, Jeff, Douze, Matthijs, and Hervé Jégou. "**Billion-scale Similarity Search with GPUs.**" IEEE Transactions on Big Data 7.3 (2021). [Paper](https://arxiv.org/abs/1702.08734)
+
+  > GPU k-selection and IVF-PQ/product-quantization indexes for billion-scale similarity search.
+
+- Schick, Timo, et al. "**Toolformer: Language Models Can Teach Themselves to Use Tools.**" NeurIPS (2023). [Paper](https://arxiv.org/abs/2302.04761)
+
+  > Self-supervises which API calls to insert by checking whether the result helps predict the next token.
+
+- Sumers, Theodore R., et al. "**Cognitive Architectures for Language Agents.**" arXiv:2309.02427 (2023). [Paper](https://arxiv.org/abs/2309.02427)
+
+  > A modular framework of memory, action space and decision loop for organizing language-agent systems.
+
+- Shoeybi, Mohammad, et al. "**Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism.**" arXiv:1909.08053 (2019). [Paper](https://arxiv.org/abs/1909.08053)
+
+  > Tensor (intra-layer) parallelism splits attention heads and MLPs across GPUs with only two all-reduces per layer.
+
+- Huang, Yanping, et al. "**GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism.**" NeurIPS (2019). [Paper](https://arxiv.org/abs/1811.06965)
+
+  > Pipeline parallelism with micro-batches and synchronous gradient accumulation to fill the pipeline bubble.
+
+- Rajbhandari, Samyam, et al. "**ZeRO: Memory Optimizations Toward Training Trillion Parameter Models.**" SC (2020). [Paper](https://arxiv.org/abs/1910.02054)
+
+  > Shards optimizer state, gradients and parameters across data-parallel ranks (ZeRO stages 1-3); the idea behind FSDP.
 
 ## Contributing
 
@@ -582,4 +909,5 @@ Contributions are welcome. To add a paper:
 ## Notes
 
 - Figures are screenshots from the cited papers and remain the property of their respective authors.
+
 - Link rot happens: if a paper or blog link breaks, please open an issue or a PR.

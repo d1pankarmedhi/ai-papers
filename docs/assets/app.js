@@ -99,6 +99,22 @@
   var targets = links.map(function (a) {
     return document.getElementById(a.getAttribute('href').slice(1));
   }).filter(Boolean);
+  var chapters = Array.prototype.slice.call(document.querySelectorAll('#toc details.toc-chapter'));
+  var currentChapter = null;
+  var currentTarget = null;
+
+  function openChapterForHash() {
+    var id = window.location.hash ? window.location.hash.slice(1) : '';
+    if (!id) return;
+    var link = links.filter(function (a) { return a.getAttribute('href') === '#' + id; })[0];
+    if (link) {
+      var d = link.closest('details.toc-chapter');
+      if (d) d.open = true;
+    }
+  }
+  window.addEventListener('hashchange', openChapterForHash);
+  openChapterForHash();
+
   if ('IntersectionObserver' in window && targets.length) {
     var ratios = {};
     var io = new IntersectionObserver(function (entries) {
@@ -117,6 +133,27 @@
         if (on) a.setAttribute('aria-current', 'true');
         else a.removeAttribute('aria-current');
       });
+      if (best !== currentTarget) {
+        currentTarget = best;
+        var current = links.filter(function (a) { return a.getAttribute('href') === '#' + best; })[0];
+        currentChapter = current ? current.closest('details.toc-chapter') : null;
+        chapters.forEach(function (d) {
+          var on = d === currentChapter;
+          d.classList.toggle('has-active', on);
+          if (on) d.open = true;
+        });
+        if (currentChapter) {
+          var sidebar = document.querySelector('.sidebar');
+          var summary = currentChapter.querySelector('summary');
+          if (sidebar && summary && window.getComputedStyle(sidebar).overflowY !== 'visible') {
+            var sr = sidebar.getBoundingClientRect();
+            var br = summary.getBoundingClientRect();
+            if (br.top < sr.top + 12 || br.bottom > sr.bottom - 12) {
+              sidebar.scrollTop += br.top - sr.top - 84;
+            }
+          }
+        }
+      }
     }, { rootMargin: '-12% 0px -72% 0px', threshold: [0, 0.05, 0.2, 0.5] });
     targets.forEach(function (t) { io.observe(t); });
   }
