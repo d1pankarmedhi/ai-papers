@@ -1,7 +1,7 @@
 {
   "name": "motion-videos",
   "version": "1.0.0",
-  "description": "Explainer motion graphics for the How LLMs Actually Get Fast study guide",
+  "description": "Explainer motion graphics for the AI from First Principles textbook",
   "repository": {},
   "license": "UNLICENSED",
   "engines": {

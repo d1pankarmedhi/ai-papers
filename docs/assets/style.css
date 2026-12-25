@@ -1,4 +1,4 @@
-/* How LLMs Actually Get Fast: printed reader design system.
+/* AI from First Principles: printed reader design system.
    Identity: warm paper, hairline rules, margin folio numerals, book serif.
    Palette: ink neutral + accent (system/throughput), rust (cost/latency), moss (memory/gain).
    Every colour pairing is checked for WCAG AA (4.5:1 text, 3:1 non-text). */
@@ -543,7 +543,7 @@ strong { font-weight: 700; }
 em { font-style: italic; }
 
 /* ---------- figures: flat plates on paper ---------- */
-figure.diagram {
+figure.diagram, figure.schematic {
   margin: 28px 0 34px;
   padding: 20px 22px 14px;
   background: var(--panel);
@@ -551,7 +551,7 @@ figure.diagram {
   border-radius: 6px;
   break-inside: avoid;
 }
-figure.diagram svg { display: block; width: 100%; height: auto; overflow: visible; }
+figure.diagram svg, figure.schematic svg { display: block; width: 100%; height: auto; overflow: visible; }
 .tbl-note { font-family: var(--sans); font-size: 12.5px; line-height: 1.55; color: var(--muted); margin: -8px 0 20px; max-width: 78ch; }
 figcaption {
   font-family: var(--sans);
@@ -973,8 +973,8 @@ footer a { color: var(--accent); }
   .tbl td { padding: 7px 8px 7px 0; overflow-wrap: anywhere; }
 
   /* diagrams keep a readable minimum scale and scroll inside their own plate */
-  figure.diagram { padding: 12px 12px 10px; margin: 20px 0 26px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  figure.diagram svg { min-width: 720px; }
+  figure.diagram, figure.schematic { padding: 12px 12px 10px; margin: 20px 0 26px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  figure.diagram svg, figure.schematic svg { min-width: 720px; }
   .callout { grid-template-columns: 1fr; row-gap: 2px; }
   .callout > * { grid-column: 1; }
   .callout > .ct { grid-row: auto; padding-top: 0; }
@@ -1013,6 +1013,6 @@ footer a { color: var(--accent); }
   .layout { display: block; }
   main { padding: 0; max-width: none; }
   .sec-num { position: static !important; font-size: 24px; }
-  figure.diagram { break-inside: avoid; }
+  figure.diagram, figure.schematic { break-inside: avoid; }
   a { color: inherit; text-decoration: none; }
 }

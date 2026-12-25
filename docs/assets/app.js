@@ -1,4 +1,4 @@
-// How LLMs Actually Get Fast: small, functional enhancements.
+// AI from First Principles: small, functional enhancements.
 (function () {
   var root = document.documentElement;
   var THEME_KEY = 'inf-theme';
@@ -72,7 +72,7 @@
   }
 
   // Blocks that scroll sideways on small screens must be reachable by keyboard (WCAG 2.1.1).
-  var scrollers = Array.prototype.slice.call(document.querySelectorAll('figure.diagram, .eq'));
+  var scrollers = Array.prototype.slice.call(document.querySelectorAll('figure.diagram, figure.schematic, .eq'));
   function syncFigureScroll() {
     scrollers.forEach(function (box) {
       var scrolls = box.scrollWidth > box.clientWidth + 2;

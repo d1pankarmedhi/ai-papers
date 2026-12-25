@@ -1,4 +1,4 @@
-# Explainer videos — How LLMs Actually Get Fast
+# Explainer videos for AI from First Principles
 
 Motion-graphics explainers for the documentation site in `../docs/`. Built with
 Remotion 4 (1920×1080, 30 fps), matching the page's editorial palette and type.
