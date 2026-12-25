@@ -464,4 +464,55 @@
       resetters.forEach(function (reset) { reset(); });
     });
   })();
+
+  // Share and cite: copy actions with visible status; email link follows the current address.
+  (function () {
+    var status = document.querySelector('.share-status');
+    function announce(msg) {
+      if (!status) return;
+      status.textContent = msg;
+      clearTimeout(announce._t);
+      announce._t = setTimeout(function () { status.textContent = ''; }, 3500);
+    }
+    function copy(text, okMsg) {
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        announce(ok ? okMsg : 'Copy failed. Select the text and copy it by hand.');
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { announce(okMsg); }, fallback);
+      } else {
+        fallback();
+      }
+    }
+    function bind(id, getText, okMsg) {
+      var btn = document.getElementById(id);
+      if (!btn) return;
+      btn.addEventListener('click', function () { copy(getText(), okMsg); });
+    }
+    bind('copy-link', function () { return window.location.href; }, 'Page link copied to the clipboard.');
+    bind('copy-cite', function () {
+      var el = document.getElementById('cite-plain');
+      return el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+    }, 'Citation copied to the clipboard.');
+    bind('copy-bibtex', function () {
+      var el = document.getElementById('cite-bibtex');
+      return el ? el.textContent.trim() : '';
+    }, 'BibTeX entry copied to the clipboard.');
+    var email = document.getElementById('share-email');
+    if (email) {
+      var subject = 'AI from First Principles';
+      email.href = 'mailto:?subject=' + encodeURIComponent(subject) +
+        '&body=' + encodeURIComponent(subject + '\n' + window.location.href);
+    }
+  })();
 })();
