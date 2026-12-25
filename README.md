@@ -4,7 +4,7 @@
 
 <p>A curated collection of AI research papers worth reading, with a one-line takeaway and key figures for each.</p>
 
-<p><a href="docs/index.html"><b>Study companion:</b> How LLMs Actually Get Fast: inference from first principles with annotated diagrams</a></p>
+<p><a href="docs/index.html"><b>Study companion:</b> How LLMs Actually Get Fast: inference from first principles with annotated diagrams, plus the rest of the collection’s categories (model methods, data, speech, vision, prompting, engineering)</a></p>
 
 [![Papers](https://img.shields.io/badge/papers-53-2f6feb?style=flat)](#contents)
 [![arXiv](https://img.shields.io/badge/source-arXiv-B31B1B?logo=arxiv&logoColor=white)](https://arxiv.org)

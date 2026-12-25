@@ -1,4 +1,4 @@
-// Walkthrough scripts for the 18 diagrams.
+// Walkthrough scripts for the 24 diagrams.
 // Each figure maps to an array of steps: { title, say }.
 // The SVG groups in index.html reference steps by number via data-step / data-only.
 window.DIAGRAM_GUIDES = {
@@ -133,5 +133,44 @@ window.DIAGRAM_GUIDES = {
     { "title": "Layer 4 · kernels and numerics", "say": "Each step compiles to kernels and numerics: FlashAttention-3 and FlashInfer (§5), quantized matmuls from AWQ, GPTQ and SmoothQuant (§7), and RoPE (§6) — what makes mixed batches fast." },
     { "title": "Layer 5 · hardware", "say": "Everything is a bytes-moved problem. The hardware hierarchy is the ultimate constraint: GPU HBM ~3.35 TB/s and 80 GB, SM SRAM ~19 TB/s and 228 KB, RDMA between pools, CPU DRAM or SSD offload (§17)." },
     { "title": "The whole stack in one line", "say": "Every layer is answering the same question: how do we move fewer bytes, or do more useful work per byte moved?" }
+  ],
+  "19": [
+    { "title": "Security: poisoning", "say": "A near-constant ~250 poisoned documents in the pretraining corpus are enough to backdoor any model size, from 600M to 13B parameters [5]." },
+    { "title": "Reinforcement learning: ScaleRL", "say": "ScaleRL asks how to spend a fixed RL compute budget — here split between rollout generation, which is inference, and gradient updates — giving scaling laws for RL compute on LLMs [4]." },
+    { "title": "Recursion: TRM", "say": "TRM is a 7M-parameter network that improves its answer by applying the same block recursively to a latent state, reporting better generalization than larger models on some reasoning tasks [6]." },
+    { "title": "Diffusion: LLaDA", "say": "LLaDA replaces the serial token loop with parallel denoising over the whole sequence, so the decode-bound argument of §2 no longer applies unchanged [7]." },
+    { "title": "Four levers on the model", "say": "Data integrity, training compute, recursion and generation order each change an assumption Parts I–V make about the model itself." }
+  ],
+  "20": [
+    { "title": "Labeled plus unlabeled data", "say": "SSME starts from the usual problem: labeled data is small and expensive, while unlabeled data is plentiful." },
+    { "title": "Semi-supervised estimator", "say": "The estimator uses both, and reports over 5.1× lower estimation error than using labeled data alone [1]." },
+    { "title": "Training data", "say": "The datasets survey catalogues the corpora — web, code, books, papers, multilingual, dialogue — that go into LLM pretraining [2]." },
+    { "title": "Estimates on top of data", "say": "Every quality claim is an estimate, and the weights it evaluates rest on these datasets." }
+  ],
+  "21": [
+    { "title": "Encode the audio", "say": "Speech-to-text first encodes the waveform once with a Conformer plus attention [8, 10]." },
+    { "title": "CTC, attention, or both", "say": "CTC emits alignment-friendly frames and conditioning it on intermediate predictions relaxes its independence assumption [9]. Attention decoders learn context, a hybrid architecture uses both [10], and [8] adds audio-textual context through a conditional VAE." },
+    { "title": "Autoregressive TTS", "say": "Autoregressive speech synthesis produces one frame at a time: serial and slow." },
+    { "title": "FastSpeech 2 in parallel", "say": "FastSpeech 2 predicts all frames in one parallel pass, non-autoregressively — fast and high quality [12]; the survey [11] maps the wider landscape." },
+    { "title": "Same trade-off as text", "say": "Speech asks the decoding question twice: align frames to text, then produce frames without the serial loop (§2, §20)." }
+  ],
+  "22": [
+    { "title": "OCR with a compact VLM", "say": "PaddleOCR-VL uses a 0.9B vision-language model for multilingual document parsing [13]; PaddleOCR 3.0 is the surrounding toolkit report [14]." },
+    { "title": "Super-resolution timeline", "say": "SRCNN starts with a 3-layer CNN [21]; FSRCNN adds a deconvolutional end and reports ~40× faster [20]; SRGAN adds perceptual and adversarial losses [19]; TTSR brings a texture transformer [18]; SwinIR uses a Swin Transformer for restoration [16]. Surveys cover SR [17] and low-light enhancement [15]." },
+    { "title": "Diffusion generation", "say": "DALL·E 2 runs text → prior → CLIP image latent → decoder [24]. DiT puts a Transformer backbone on latent patches [22], and ControlNet adds conditioning to a frozen model [23]." },
+    { "title": "Same blocks", "say": "Diffusion generation is a transformer workload: the same attention blocks and GEMMs as Parts I–V, run many times per sample." }
+  ],
+  "23": [
+    { "title": "Mode collapse", "say": "With an ordinary prompt, samples collapse onto the top mode — the same answer over and over." },
+    { "title": "Verbalized sampling", "say": "Verbalized Sampling asks the model to write out a distribution over candidate answers and samples from it, spreading mass across modes without retraining [25]." },
+    { "title": "Two places to act", "say": "Model-and-decoding methods reduce passes and bytes (FlashAttention §5, speculative decoding §8); prompt-and-sampling methods change the distribution you sample from." },
+    { "title": "Two independent dials", "say": "Decoding changes the cost per step; Verbalized Sampling changes what you sample." }
+  ],
+  "24": [
+    { "title": "The feature checklist", "say": "The inference-engine survey [52] lists the serving techniques of this book as engine features: paged KV, continuous batching, chunked prefill, quantization, speculation, disaggregation." },
+    { "title": "Map back to Parts I–V", "say": "Read the feature list as a checklist over Parts I–V; §18 assembles the same pieces into one stack." },
+    { "title": "Above the engine", "say": "Looper [53] sits one layer higher: model metrics feed evaluation, which feeds product decisions and deployment." },
+    { "title": "Feedback", "say": "Serving data returns to evaluation and closes the loop between the model and the decision." },
+    { "title": "Metric to decision", "say": "Metrics become product decisions, and engines are chosen against them." }
   ]
 };

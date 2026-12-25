@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How LLMs Actually Get Fast: LLM Inference from First Principles</title>
-<meta name="description" content="A first-principles textbook walkthrough of LLM inference: KV cache, paged memory, continuous batching, FlashAttention, quantization, speculative decoding, disaggregation and more. Compiled from 53 papers.">
+<meta name="description" content="A first-principles textbook walkthrough of LLM inference: KV cache, paged memory, continuous batching, FlashAttention, quantization, speculative decoding, disaggregation and more — plus the rest of the collection: model methods, data, speech, vision, prompting and engineering. Compiled from 53 papers.">
 <!-- Bump ?v= on style.css / app.js / guides.js whenever those files change,
      so returning readers never run new markup against a cached old stylesheet. -->
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="assets/style.css?v=3">
+<link rel="stylesheet" href="assets/style.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -54,8 +54,14 @@
     <div class="part">V · Putting it together</div>
     <a href="#s18"><span class="num">18</span>The reference stack</a>
     <a href="#s19"><span class="num">19</span>Quick-refresh cheat sheet</a>
-    <a href="#s20"><span class="num">20</span>Beyond serving</a>
-    <a href="#s21"><span class="num">21</span>References</a>
+    <div class="part">VI · The rest of the collection</div>
+    <a href="#s20"><span class="num">20</span>Model-level LLM methods</a>
+    <a href="#s21"><span class="num">21</span>Data &amp; evaluation</a>
+    <a href="#s22"><span class="num">22</span>Speech &amp; audio</a>
+    <a href="#s23"><span class="num">23</span>Vision</a>
+    <a href="#s24"><span class="num">24</span>Prompting &amp; optimization</a>
+    <a href="#s25"><span class="num">25</span>Engineering &amp; engines</a>
+    <a href="#s26"><span class="num">26</span>References</a>
   </nav>
   <div class="tools">
     <button id="theme-toggle" type="button">Dark theme</button>
@@ -69,8 +75,9 @@
   <p class="sub">LLM inference from first principles. We start with one naive transformer, then add one idea at a time: paged memory, continuous batching, FlashAttention, quantization, speculative decoding. At each step we watch what changes in latency, throughput and memory.</p>
   <div class="meta">
     <span><b>53</b> papers distilled</span>
-    <span><b>21</b> sections</span>
-    <span><b>~45 min</b> read</span>
+    <span><b>26</b> sections</span>
+    <span><b>24</b> diagrams</span>
+    <span><b>~55 min</b> read</span>
     <span>Source: <a href="https://github.com/d1pankarmedhi/ai-papers">d1pankarmedhi/ai-papers</a></span>
   </div>
 </header>
@@ -82,7 +89,7 @@
     <li><span class="badge b-thru">Throughput</span> tokens per second across all requests</li>
     <li><span class="badge b-mem">Memory</span> bytes of weights and KV cache</li>
   </ul>
-  <p>If you only have a minute, read <a href="#s19">the cheat sheet</a> first, then the running example in <a href="#s2">§2</a> and <a href="#s3">§3</a>: nearly every optimization later follows from those two sections. Three core sections (<a href="#s2">§2</a>, <a href="#s4">§4</a>, <a href="#s9">§9</a>) also include a 28-second video version under the diagram.</p>
+  <p>If you only have a minute, read <a href="#s19">the cheat sheet</a> first, then the running example in <a href="#s2">§2</a> and <a href="#s3">§3</a>: nearly every optimization later follows from those two sections. Three core sections (<a href="#s2">§2</a>, <a href="#s4">§4</a>, <a href="#s9">§9</a>) also include a 28-second video version under the diagram. Parts I–V cover the serving thread; <a href="#s20">Part VI</a> covers the rest of the collection’s categories.</p>
 </div>
 
 <div class="callout idea">
@@ -2162,13 +2169,122 @@ speculative expected accepts     = (1 − α^(γ+1)) / (1 − α)   for acceptan
   </table>
 </section>
 
+<div class="part-head">
+  <div class="kicker">Part VI · The rest of the collection</div>
+  <h2>Beyond inference: the other threads</h2>
+  <p>Parts I–V follow the serving thread because most of the 53 papers cluster there. The remaining categories in the README — model-level methods, data and evaluation, speech, vision, prompting, and engineering — are covered here, in collection order, with the same citation numbers.</p>
+</div>
+
 <!-- ============ SECTION 20 ============ -->
 <section class="step" id="s20">
   <span class="sec-num"><span class="sr-only">Section </span>20</span>
-  <h2 class="step-title">Beyond serving: the rest of the collection</h2>
-  <p class="lede">The book above follows the serving thread because that is where most of these papers cluster. The other threads in the collection (model-level methods, data, speech, vision, ML engineering) are mapped here with the same citation numbers.</p>
+  <h2 class="step-title">Model-level LLM methods</h2>
+  <div class="levers"><span class="lbl">Category</span><span class="chip">LLM › Embedding</span><span class="chip">LLM › Reinforcement learning</span><span class="chip">LLM › Security</span><span class="chip">LLM › Recursion</span><span class="chip">LLM › Diffusion Transformer</span></div>
+  <p class="lede">The serving story assumes a fixed dense autoregressive transformer. These papers change the model itself: how position is encoded, how it is trained with RL, whether it is safe to serve at all, how small the reasoning core can be, and whether generation must be sequential.</p>
 
-  <h3>Model &amp; LLM methods</h3>
+  <figure class="diagram">
+    <svg viewBox="0 0 760 548" role="img" aria-label="Four ways to change the model itself: poisoning attacks need only about 250 documents for any model size; ScaleRL scales reinforcement-learning compute; TRM is a 7M network applied recursively; LLaDA generates by parallel diffusion instead of autoregressively.">
+  <g data-step="1">
+    <rect x="6" y="12" width="748" height="108" rx="10" class="bxflat"/>
+    <text x="22" y="32" class="kicker">SECURITY · POISONING ATTACKS [5]</text>
+    <text x="22" y="48" class="t">A near-constant ~250 poisoned documents backdoor a model of any size</text>
+    <rect x="22" y="60" width="210" height="42" rx="7" class="bx"/>
+    <text x="127" y="78" text-anchor="middle" class="lbl">pretraining corpus</text>
+    <text x="127" y="93" text-anchor="middle" class="sm">web mix + ~250 poisoned docs</text>
+    <path d="M234 81 H262" class="arr" data-flow/>
+    <rect x="266" y="60" width="190" height="42" rx="7" class="bxa"/>
+    <text x="361" y="78" text-anchor="middle" class="lbl">LLM · 600M to 13B</text>
+    <text x="361" y="93" text-anchor="middle" class="sm">any model size</text>
+    <path d="M458 81 H486" class="arrw" data-flow/>
+    <rect x="490" y="60" width="250" height="42" rx="7" class="bxw"/>
+    <text x="615" y="78" text-anchor="middle" class="lbl">backdoor on a trigger</text>
+    <text x="615" y="93" text-anchor="middle" class="sm">behaviour changes when triggered</text>
+  </g>
+  <g data-step="2">
+    <rect x="6" y="132" width="748" height="108" rx="10" class="bxflat"/>
+    <text x="22" y="152" class="kicker">REINFORCEMENT LEARNING · SCALERL [4]</text>
+    <text x="22" y="168" class="t">Scaling laws for RL compute: where does a fixed budget go?</text>
+    <rect x="22" y="180" width="236" height="24" rx="5" class="bxa"/>
+    <text x="140" y="196" text-anchor="middle" class="sm">rollout generation — inference</text>
+    <rect x="258" y="180" width="180" height="24" rx="5" class="bxg"/>
+    <text x="348" y="196" text-anchor="middle" class="sm">gradient updates</text>
+    <text x="460" y="190" class="lbl">a fixed RL compute budget</text>
+    <text x="460" y="205" class="sm">how you split it is the scaling question</text>
+    <text x="22" y="224" class="sm">ScaleRL studies design choices across one large-scale RL training run</text>
+    <text x="460" y="224" class="sm">training-time cousin of the §4 roofline</text>
+  </g>
+  <g data-step="3">
+    <rect x="6" y="252" width="748" height="116" rx="10" class="bxflat"/>
+    <text x="22" y="272" class="kicker">RECURSION · TRM [6]</text>
+    <text x="22" y="288" class="t">A 7M-parameter tiny network, applied recursively</text>
+    <rect x="22" y="300" width="110" height="38" rx="7" class="bx"/>
+    <text x="77" y="317" text-anchor="middle" class="lbl">problem</text>
+    <text x="77" y="331" text-anchor="middle" class="sm">input</text>
+    <path d="M134 319 H164" class="arr" data-flow/>
+    <rect x="168" y="300" width="190" height="38" rx="7" class="bxa"/>
+    <text x="263" y="317" text-anchor="middle" class="lbl">TRM block · 7M</text>
+    <text x="263" y="331" text-anchor="middle" class="sm">refines a latent state</text>
+    <path d="M263 338 V348 H178 V342" class="arrg" data-flow/>
+    <text x="220" y="362" text-anchor="middle" class="sm">recurse: z ← f(z)</text>
+    <path d="M360 319 H390" class="arr" data-flow/>
+    <rect x="394" y="300" width="180" height="38" rx="7" class="bxg"/>
+    <text x="484" y="317" text-anchor="middle" class="lbl">answer</text>
+    <text x="484" y="331" text-anchor="middle" class="sm">after several refinements</text>
+    <text x="592" y="308" class="sm">iterating a small network</text>
+    <text x="592" y="322" class="sm">can beat larger models</text>
+    <text x="592" y="336" class="sm">on some reasoning tasks</text>
+  </g>
+  <g data-step="4">
+    <rect x="6" y="380" width="748" height="112" rx="10" class="bxflat"/>
+    <text x="22" y="400" class="kicker">DIFFUSION · LLADA [7]</text>
+    <text x="22" y="416" class="t">Generation order: one token at a time vs the whole sequence at once</text>
+    <text x="22" y="440" class="lbl">AR</text>
+    <rect x="68" y="426" width="46" height="22" rx="4" class="bx"/>
+    <text x="91" y="441" text-anchor="middle" class="sm">t₁</text>
+    <path d="M116 437 H128" class="arr"/>
+    <rect x="130" y="426" width="46" height="22" rx="4" class="bx"/>
+    <text x="153" y="441" text-anchor="middle" class="sm">t₂</text>
+    <path d="M178 437 H190" class="arr"/>
+    <rect x="192" y="426" width="46" height="22" rx="4" class="bx"/>
+    <text x="215" y="441" text-anchor="middle" class="sm">t₃</text>
+    <path d="M240 437 H252" class="arr"/>
+    <rect x="254" y="426" width="46" height="22" rx="4" class="bx"/>
+    <text x="277" y="441" text-anchor="middle" class="sm">t₄</text>
+    <text x="322" y="441" class="sm">one token per pass — the serial decode loop of §2</text>
+    <text x="22" y="466" class="lbl">diff</text>
+    <rect x="68" y="452" width="62" height="22" rx="4" class="bxw"/>
+    <text x="99" y="467" text-anchor="middle" class="sm">masked</text>
+    <path d="M132 463 H144" class="arr" data-flow/>
+    <rect x="146" y="452" width="80" height="22" rx="4" class="bxa"/>
+    <text x="186" y="467" text-anchor="middle" class="sm">denoise</text>
+    <path d="M228 463 H240" class="arr" data-flow/>
+    <rect x="242" y="452" width="80" height="22" rx="4" class="bxg"/>
+    <text x="282" y="467" text-anchor="middle" class="sm">sequence</text>
+    <text x="338" y="467" class="sm">parallel steps over the whole sequence — no serial loop</text>
+  </g>
+  <g data-only="5">
+    <rect x="6" y="504" width="748" height="36" rx="8" class="bxa"/>
+    <text x="380" y="526" text-anchor="middle" class="lbl">Four ways to change the model itself — data, training compute, recursion, generation order</text>
+  </g>
+</svg>
+    <figcaption><span class="fignum">Figure 19.</span> Four levers on the model rather than on the serving stack: <em>data integrity</em> (poisoning), <em>RL compute allocation</em> (ScaleRL), <em>recursion depth</em> (TRM) and <em>generation order</em> (LLaDA). Each one changes an assumption Parts I–V make about the model.</figcaption>
+  </figure>
+
+  <h3>Embedding: RoPE</h3>
+  <p>Rotary position embedding is the positional scheme the rest of the book assumes, and it gets a full treatment in <a href="#s6">§6</a>: rotate each pair of head dimensions by an angle proportional to token position so relative position falls out of the dot product. <span class="cite"><a href="#ref-3">[3]</a></span></p>
+
+  <h3>Reinforcement learning: ScaleRL</h3>
+  <p>ScaleRL studies design choices across a single large-scale run and asks how to spend a fixed RL compute budget — scaling laws for RL on LLMs. It is the training-time counterpart to the roofline reasoning in <a href="#s4">§4</a>: the same question, what do you spend the next FLOP on, asked one level up. <span class="cite"><a href="#ref-4">[4]</a></span></p>
+
+  <h3>Security: poisoning attacks</h3>
+  <p>Shows that LLMs can be backdoored with a near-constant ~250 poisoned documents, whether the model is 600M or 13B parameters. Read next to the serving stack, it marks the boundary of everything in this book: the weights and cache are only as trustworthy as the data pipeline that produced them. <span class="cite"><a href="#ref-5">[5]</a></span></p>
+
+  <h3>Recursion: TRM</h3>
+  <p>A 7M-parameter Tiny Recursion Model that improves its answer by recursing on a latent state, reporting better generalization than larger models (including HRM) on some reasoning tasks. It is an architectural alternative to scale: iterate cheaply instead of adding parameters. <span class="cite"><a href="#ref-6">[6]</a></span></p>
+
+  <h3>Diffusion: LLaDA</h3>
+  <p>LLaDA is a large language diffusion model trained for language modelling that competes with autoregressive models. If generation is not one token at a time, the prefill/decode split of <a href="#s2">§2</a> and the KV-cache argument of <a href="#s3">§3</a> change shape: no serial decode loop, but repeated passes over the sequence. <span class="cite"><a href="#ref-7">[7]</a></span></p>
+
   <table class="tbl">
     <thead><tr><th>Paper</th><th>Idea in one line</th><th>Where it fits</th></tr></thead>
     <tbody>
@@ -2177,11 +2293,85 @@ speculative expected accepts     = (1 − α^(γ+1)) / (1 − α)   for acceptan
       <tr><td><a href="#ref-5">Poisoning [5]</a></td><td>A near-constant ~250 poisoned documents can backdoor LLMs regardless of size</td><td>Security &amp; data-integrity risk in the serving stack</td></tr>
       <tr><td><a href="#ref-6">TRM [6]</a></td><td>Tiny recursive reasoning model (7M) beats much larger ones on some reasoning tasks</td><td>Architecture alternative to scale</td></tr>
       <tr><td><a href="#ref-7">LLaDA [7]</a></td><td>Large language diffusion model as an alternative to autoregressive generation</td><td>If generation is not sequential, the whole KV/compute trade-off changes</td></tr>
-      <tr><td><a href="#ref-25">Verbalized Sampling [25]</a></td><td>Ask the model to verbalize a distribution and sample from it, reducing mode collapse</td><td>Prompting/sampling lever, complements <a href="#s8">§8</a> decoding talk</td></tr>
     </tbody>
   </table>
+</section>
 
-  <h3>Data &amp; evaluation</h3>
+<!-- ============ SECTION 21 ============ -->
+<section class="step" id="s21">
+  <span class="sec-num"><span class="sr-only">Section </span>21</span>
+  <h2 class="step-title">Data and evaluation</h2>
+  <div class="levers"><span class="lbl">Category</span><span class="chip">Data and Evaluation</span></div>
+  <p class="lede">Every benchmark number in this book is a statement about a model trained on some dataset. The collection opens with the two ends of that pipeline: what data models are trained on, and how to measure a model when labels are expensive.</p>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 760 352" role="img" aria-label="Data and evaluation: SSME combines a small labeled set with a large unlabeled pool to estimate model quality with about 5.1 times lower estimation error; the datasets survey covers the corpora mixed into LLM pretraining.">
+  <g data-step="1">
+    <rect x="6" y="12" width="366" height="290" rx="10" class="bxflat"/>
+    <text x="22" y="32" class="kicker">EVALUATION · SSME [1]</text>
+    <text x="22" y="48" class="t">Label fewer examples, estimate model quality</text>
+    <rect x="22" y="62" width="140" height="42" rx="7" class="bxa"/>
+    <text x="92" y="80" text-anchor="middle" class="lbl">labeled data</text>
+    <text x="92" y="94" text-anchor="middle" class="sm">few, expensive</text>
+    <rect x="22" y="126" width="140" height="62" rx="7" class="bx"/>
+    <text x="92" y="148" text-anchor="middle" class="lbl">unlabeled pool</text>
+    <text x="92" y="163" text-anchor="middle" class="sm">large, cheap</text>
+    <text x="92" y="177" text-anchor="middle" class="sm">plenty available</text>
+  </g>
+  <g data-step="2">
+    <path d="M162 83 H200" class="arr" data-flow/>
+    <path d="M162 157 H180 V118 H200" class="arr" data-flow/>
+    <rect x="202" y="84" width="140" height="74" rx="7" class="bxa"/>
+    <text x="272" y="116" text-anchor="middle" class="lbl">semi-supervised</text>
+    <text x="272" y="131" text-anchor="middle" class="lbl">estimator</text>
+    <text x="272" y="146" text-anchor="middle" class="sm">uses both</text>
+    <path d="M272 158 V206" class="arr" data-flow/>
+    <text x="22" y="233" class="lbl">labeled only</text>
+    <rect x="140" y="220" width="190" height="14" rx="3" class="bxflat"/>
+    <rect x="140" y="220" width="176" height="14" rx="3" class="bxw"/>
+    <text x="22" y="259" class="lbl">with SSME</text>
+    <rect x="140" y="246" width="190" height="14" rx="3" class="bxflat"/>
+    <rect x="140" y="246" width="34" height="14" rx="3" class="bxg"/>
+    <text x="344" y="232" class="sm">large error</text>
+    <text x="344" y="258" class="sm">5.1× lower</text>
+    <text x="22" y="284" class="sm">reported: over 5.1× lower estimation error</text>
+  </g>
+  <g data-step="3">
+    <rect x="388" y="12" width="366" height="290" rx="10" class="bxflat"/>
+    <text x="404" y="32" class="kicker">TRAINING DATA · LLM DATASETS SURVEY [2]</text>
+    <text x="404" y="48" class="t">What LLMs are trained on</text>
+    <rect x="404" y="64" width="150" height="32" rx="6" class="bx"/>
+    <text x="479" y="84" text-anchor="middle" class="lbl">web crawl</text>
+    <rect x="566" y="64" width="172" height="32" rx="6" class="bx"/>
+    <text x="652" y="84" text-anchor="middle" class="lbl">code</text>
+    <rect x="404" y="104" width="150" height="32" rx="6" class="bx"/>
+    <text x="479" y="124" text-anchor="middle" class="lbl">books</text>
+    <rect x="566" y="104" width="172" height="32" rx="6" class="bx"/>
+    <text x="652" y="124" text-anchor="middle" class="lbl">papers</text>
+    <rect x="404" y="144" width="150" height="32" rx="6" class="bx"/>
+    <text x="479" y="164" text-anchor="middle" class="lbl">multilingual</text>
+    <rect x="566" y="144" width="172" height="32" rx="6" class="bx"/>
+    <text x="652" y="164" text-anchor="middle" class="lbl">dialogue / instruction</text>
+    <path d="M571 180 V198" class="arr" data-flow/>
+    <rect x="446" y="202" width="250" height="44" rx="7" class="bxa"/>
+    <text x="571" y="221" text-anchor="middle" class="lbl">pretraining mixture</text>
+    <text x="571" y="236" text-anchor="middle" class="sm">what every served model learned from</text>
+    <text x="404" y="272" class="sm">the datasets behind the weights Parts I–V read</text>
+  </g>
+  <g data-only="4">
+    <rect x="6" y="312" width="748" height="34" rx="8" class="bxa"/>
+    <text x="380" y="333" text-anchor="middle" class="lbl">Quality claims are estimates; the weights being served rest on these datasets</text>
+  </g>
+</svg>
+    <figcaption><span class="fignum">Figure 20.</span> The two ends of the data pipeline: <em>evaluation</em> — SSME mixes a small labeled set with a large unlabeled pool to estimate quality with far lower error <span class="cite"><a href="#ref-1">[1]</a></span> — and <em>training data</em>, the corpora surveyed in <span class="cite"><a href="#ref-2">[2]</a></span>.</figcaption>
+  </figure>
+
+  <h3>Evaluation with fewer labels: SSME</h3>
+  <p>Semi-supervised model evaluation uses both labeled and unlabeled data to estimate model quality, reporting over 5.1× lower estimation error than using labeled data alone. It is a reminder that the comparisons that justify one serving optimization over another are themselves estimates. <span class="cite"><a href="#ref-1">[1]</a></span></p>
+
+  <h3>Training data: LLM datasets survey</h3>
+  <p>A survey of the datasets used to train large language models — the raw material behind every weights file the serving chapters read. <span class="cite"><a href="#ref-2">[2]</a></span></p>
+
   <table class="tbl">
     <thead><tr><th>Paper</th><th>Idea in one line</th></tr></thead>
     <tbody>
@@ -2189,50 +2379,371 @@ speculative expected accepts     = (1 − α^(γ+1)) / (1 − α)   for acceptan
       <tr><td><a href="#ref-2">LLM datasets survey [2]</a></td><td>Comprehensive survey of datasets used to train LLMs</td></tr>
     </tbody>
   </table>
+</section>
 
-  <h3>Speech &amp; audio</h3>
-  <table class="tbl">
-    <thead><tr><th>Paper</th><th>Idea in one line</th></tr></thead>
-    <tbody>
-      <tr><td><a href="#ref-8">Cross-modal contextual ASR [8]</a></td><td>Conversational ASR with attention Conformer + Conditional VAE and audio-textual context</td></tr>
-      <tr><td><a href="#ref-9">CTC intermediate predictions [9]</a></td><td>Relax the conditional independence assumption in CTC-based ASR</td></tr>
-      <tr><td><a href="#ref-10">Hybrid CTC/attention [10]</a></td><td>End-to-end ASR combining CTC and attention decoding</td></tr>
-      <tr><td><a href="#ref-11">Neural TTS survey [11]</a></td><td>History and landscape of neural speech synthesis</td></tr>
-      <tr><td><a href="#ref-12">FastSpeech 2 [12]</a></td><td>Non-autoregressive TTS: fast and high quality</td></tr>
-    </tbody>
-  </table>
+<!-- ============ SECTION 22 ============ -->
+<section class="step" id="s22">
+  <span class="sec-num"><span class="sr-only">Section </span>22</span>
+  <h2 class="step-title">Speech and audio</h2>
+  <div class="levers"><span class="lbl">Category</span><span class="chip">Speech and Audio AI › Speech to Text</span><span class="chip">Speech and Audio AI › Text to Speech</span></div>
+  <p class="lede">Sequence models for audio share the transformer, attention and decoding vocabulary used throughout the book. Speech recognition asks how to align an audio frame sequence with text; speech synthesis asks the same speed question as language decoding — produce output autoregressively or in parallel?</p>
 
-  <h3>Vision</h3>
-  <table class="tbl">
-    <thead><tr><th>Paper</th><th>Idea in one line</th></tr></thead>
-    <tbody>
-      <tr><td><a href="#ref-13">PaddleOCR-VL [13]</a></td><td>Compact 0.9B VLM for document parsing</td></tr>
-      <tr><td><a href="#ref-14">PaddleOCR 3.0 [14]</a></td><td>Open-source OCR &amp; document-parsing toolkit report</td></tr>
-      <tr><td><a href="#ref-15">Low-light review [15]</a></td><td>Deep-learning methods for low-light image enhancement</td></tr>
-      <tr><td><a href="#ref-16">SwinIR [16]</a></td><td>Image restoration with Swin Transformer</td></tr>
-      <tr><td><a href="#ref-17">Super-resolution survey [17]</a></td><td>Deep learning for image super-resolution</td></tr>
-      <tr><td><a href="#ref-18">TTSR [18]</a></td><td>Texture Transformer network for super-resolution</td></tr>
-      <tr><td><a href="#ref-19">SRGAN [19]</a></td><td>GAN for photo-realistic 4× upscaling with perceptual loss</td></tr>
-      <tr><td><a href="#ref-20">FSRCNN [20]</a></td><td>Accelerating SRCNN with a deconvolutional last layer (~40× faster)</td></tr>
-      <tr><td><a href="#ref-21">SRCNN [21]</a></td><td>The original deep CNN for single-image super-resolution</td></tr>
-      <tr><td><a href="#ref-22">DiT [22]</a></td><td>Diffusion model with Transformer backbone on latent patches</td></tr>
-      <tr><td><a href="#ref-23">ControlNet [23]</a></td><td>Conditional control of text-to-image diffusion models</td></tr>
-      <tr><td><a href="#ref-24">DALL·E 2 / CLIP latents [24]</a></td><td>Two-stage text-to-image via CLIP image embeddings</td></tr>
-    </tbody>
-  </table>
+  <figure class="diagram">
+    <svg viewBox="0 0 760 448" role="img" aria-label="Speech and audio: speech-to-text encodes audio with a Conformer and decodes with CTC, attention, or both; text-to-speech compares autoregressive frame generation with FastSpeech 2 predicting all frames in parallel.">
+  <g data-step="1">
+    <rect x="6" y="12" width="748" height="188" rx="10" class="bxflat"/>
+    <text x="22" y="32" class="kicker">SPEECH TO TEXT · ASR</text>
+    <text x="22" y="48" class="t">Audio → encoder → text: CTC, attention, or both</text>
+    <rect x="22" y="66" width="130" height="62" rx="7" class="bx"/>
+    <path d="M32 97 L40 80 L48 110 L56 74 L64 114 L72 90 L80 106 L88 78 L96 110 L104 92 L112 102 L120 86 L128 100 L136 94" class="sa" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="87" y="120" text-anchor="middle" class="sm">audio waveform</text>
+    <path d="M154 97 H184" class="arr" data-flow/>
+    <rect x="188" y="66" width="168" height="62" rx="7" class="bxa"/>
+    <text x="272" y="92" text-anchor="middle" class="lbl">audio encoder</text>
+    <text x="272" y="108" text-anchor="middle" class="sm">Conformer + attention</text>
+    <path d="M356 97 H386" class="arr"/>
+    <path d="M386 97 V48 H422" class="arr" data-flow/>
+    <path d="M386 97 V146 H422" class="arr" data-flow/>
+  </g>
+  <g data-step="2">
+    <rect x="426" y="26" width="184" height="44" rx="7" class="bx"/>
+    <text x="518" y="44" text-anchor="middle" class="lbl">CTC head [9, 10]</text>
+    <text x="518" y="60" text-anchor="middle" class="sm">relaxes conditional independence</text>
+    <rect x="426" y="124" width="184" height="44" rx="7" class="bx"/>
+    <text x="518" y="142" text-anchor="middle" class="lbl">attention decoder [8, 10]</text>
+    <text x="518" y="158" text-anchor="middle" class="sm">learned context, audio-textual</text>
+    <path d="M610 48 H636 V80" class="arr"/>
+    <path d="M610 146 H636 V114" class="arr"/>
+    <rect x="638" y="66" width="104" height="62" rx="7" class="bxg"/>
+    <text x="690" y="92" text-anchor="middle" class="lbl">text</text>
+    <text x="690" y="108" text-anchor="middle" class="sm">transcript</text>
+    <text x="426" y="188" class="sm">hybrid CTC + attention [10] combines both; [8] adds a conditional VAE for context</text>
+  </g>
+  <g data-step="3">
+    <rect x="6" y="212" width="748" height="184" rx="10" class="bxflat"/>
+    <text x="22" y="232" class="kicker">TEXT TO SPEECH · NEURAL TTS</text>
+    <text x="22" y="248" class="t">Autoregressive frames vs FastSpeech 2 in parallel</text>
+    <rect x="22" y="286" width="104" height="52" rx="7" class="bx"/>
+    <text x="74" y="317" text-anchor="middle" class="lbl">text</text>
+    <text x="160" y="258" class="sm">autoregressive TTS: one frame per step</text>
+    <rect x="160" y="266" width="40" height="26" rx="4" class="bxw"/>
+    <text x="180" y="283" text-anchor="middle" class="sm">f₁</text>
+    <path d="M202 279 H212" class="arr"/>
+    <rect x="214" y="266" width="40" height="26" rx="4" class="bxw"/>
+    <text x="234" y="283" text-anchor="middle" class="sm">f₂</text>
+    <path d="M256 279 H266" class="arr"/>
+    <rect x="268" y="266" width="40" height="26" rx="4" class="bxw"/>
+    <text x="288" y="283" text-anchor="middle" class="sm">f₃</text>
+    <path d="M310 279 H320" class="arr"/>
+    <rect x="322" y="266" width="40" height="26" rx="4" class="bxw"/>
+    <text x="342" y="283" text-anchor="middle" class="sm">f₄</text>
+    <text x="378" y="283" class="sm">slow, serial — one step per frame</text>
+    <path d="M126 300 V279 H156" class="arr" data-flow/>
+    <path d="M126 324 V332 H156" class="arr" data-flow/>
+  </g>
+  <g data-step="4">
+    <text x="160" y="326" class="sm">FastSpeech 2 [12]: all frames in one parallel pass</text>
+    <rect x="160" y="334" width="252" height="34" rx="7" class="bxa"/>
+    <text x="286" y="355" text-anchor="middle" class="lbl">non-autoregressive acoustic model</text>
+    <text x="432" y="348" class="sm">fast and high quality; the survey [11]</text>
+    <text x="432" y="362" class="sm">maps the wider neural TTS landscape</text>
+    <text x="160" y="388" class="sm">same way out of the serial loop as §2 and LLaDA in §20</text>
+  </g>
+  <g data-only="5">
+    <rect x="6" y="408" width="748" height="32" rx="8" class="bxa"/>
+    <text x="380" y="428" text-anchor="middle" class="lbl">Speech asks the decoding question twice: align frames to text, then produce frames fast</text>
+  </g>
+</svg>
+    <figcaption><span class="fignum">Figure 21.</span> Top: ASR encodes audio once and decodes through CTC, attention, or a hybrid of both. Bottom: TTS faces the same choice as language decoding — autoregressive frames one at a time, or FastSpeech 2 predicting them in parallel.</figcaption>
+  </figure>
 
-  <h3>Engineering</h3>
+  <h3>Speech to text</h3>
+  <p><strong>Conversational ASR with cross-modal context</strong> <span class="cite"><a href="#ref-8">[8]</a></span> describes the limits of ASR in conversational systems and combines an attention-based Conformer with a conditional VAE to learn audio-textual cross-modal contextual representation.</p>
+  <p><strong>CTC intermediate predictions</strong> <span class="cite"><a href="#ref-9">[9]</a></span> addresses a known weakness of CTC-based ASR: its conditional independence assumption. Conditioning the model on intermediate predictions relaxes that assumption and improves accuracy.</p>
+  <p><strong>Hybrid CTC/attention</strong> <span class="cite"><a href="#ref-10">[10]</a></span> puts the two decoders together in one end-to-end architecture: CTC for its alignment behaviour, attention for its sequence modelling.</p>
+
+  <h3>Text to speech</h3>
+  <p><strong>A survey on neural speech synthesis</strong> <span class="cite"><a href="#ref-11">[11]</a></span> maps the history and landscape of neural TTS, the reference index for the two systems below.</p>
+  <p><strong>FastSpeech 2</strong> <span class="cite"><a href="#ref-12">[12]</a></span> generates speech non-autoregressively, so the whole output is produced in parallel instead of one frame at a time. That is the same choice LLaDA poses for text (<a href="#s20">§20</a>): give up token-by-token decoding and remove the serial loop that makes decode memory-bandwidth bound (<a href="#s2">§2</a>).</p>
+
   <table class="tbl">
-    <thead><tr><th>Paper</th><th>Idea in one line</th></tr></thead>
+    <thead><tr><th>Paper</th><th>Task</th><th>Idea in one line</th></tr></thead>
     <tbody>
-      <tr><td><a href="#ref-53">Looper [53]</a></td><td>End-to-end ML platform for product decisions: the engineering layer above models</td></tr>
-      <tr><td><a href="#ref-52">Inference-engine survey [52]</a></td><td>Survey of LLM serving engines and their optimization techniques</td></tr>
+      <tr><td><a href="#ref-8">Cross-modal contextual ASR [8]</a></td><td>Speech to text</td><td>Conversational ASR with attention Conformer + Conditional VAE and audio-textual context</td></tr>
+      <tr><td><a href="#ref-9">CTC intermediate predictions [9]</a></td><td>Speech to text</td><td>Relax the conditional independence assumption in CTC-based ASR</td></tr>
+      <tr><td><a href="#ref-10">Hybrid CTC/attention [10]</a></td><td>Speech to text</td><td>End-to-end ASR combining CTC and attention decoding</td></tr>
+      <tr><td><a href="#ref-11">Neural TTS survey [11]</a></td><td>Text to speech</td><td>History and landscape of neural speech synthesis</td></tr>
+      <tr><td><a href="#ref-12">FastSpeech 2 [12]</a></td><td>Text to speech</td><td>Non-autoregressive TTS: fast and high quality</td></tr>
     </tbody>
   </table>
 </section>
-<!-- ============ SECTION 21 ============ -->
-<section class="step" id="s21">
-  <span class="sec-num"><span class="sr-only">Section </span>21</span>
+
+<!-- ============ SECTION 23 ============ -->
+<section class="step" id="s23">
+  <span class="sec-num"><span class="sr-only">Section </span>23</span>
+  <h2 class="step-title">Vision</h2>
+  <div class="levers"><span class="lbl">Category</span><span class="chip">Vision › OCR</span><span class="chip">Vision › Image Enhancement</span><span class="chip">Vision › Image Generation</span></div>
+  <p class="lede">Three vision threads: document parsing with compact vision-language models, image restoration from SRCNN to transformer-based models, and diffusion models for text-to-image generation. The diffusion thread in particular is a transformer workload — the same attention blocks and GEMMs as the serving chapters, run many times per sample.</p>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 760 504" role="img" aria-label="Vision threads: OCR with a 0.9B vision-language model; a super-resolution timeline from SRCNN through FSRCNN, SRGAN, TTSR to SwinIR; and diffusion generation with DALL-E 2, DiT and ControlNet.">
+  <g data-step="1">
+    <rect x="6" y="12" width="748" height="112" rx="10" class="bxflat"/>
+    <text x="22" y="32" class="kicker">OCR · DOCUMENT PARSING [13, 14]</text>
+    <text x="22" y="48" class="t">A 0.9B vision-language model reads documents</text>
+    <rect x="22" y="60" width="70" height="48" rx="6" class="bx"/>
+    <path d="M30 71 H84 M30 80 H78 M30 89 H84 M30 98 H70" class="grid"/>
+    <path d="M96 84 H126" class="arr" data-flow/>
+    <rect x="130" y="60" width="250" height="48" rx="7" class="bxa"/>
+    <text x="255" y="80" text-anchor="middle" class="lbl">PaddleOCR-VL · 0.9B VLM</text>
+    <text x="255" y="96" text-anchor="middle" class="sm">multilingual document parsing</text>
+    <path d="M384 84 H414" class="arr" data-flow/>
+    <rect x="418" y="60" width="190" height="48" rx="7" class="bxg"/>
+    <text x="513" y="80" text-anchor="middle" class="lbl">structured text</text>
+    <text x="513" y="96" text-anchor="middle" class="sm">layout · tables · formulas</text>
+    <text x="624" y="78" class="sm">PaddleOCR 3.0 [14]</text>
+    <text x="624" y="92" class="sm">open-source OCR +</text>
+    <text x="624" y="106" class="sm">document-parsing toolkit</text>
+  </g>
+  <g data-step="2">
+    <rect x="6" y="136" width="748" height="164" rx="10" class="bxflat"/>
+    <text x="22" y="156" class="kicker">ENHANCEMENT · SUPER-RESOLUTION</text>
+    <text x="22" y="172" class="t">From a 3-layer CNN to transformers</text>
+    <rect x="22" y="196" width="124" height="56" rx="7" class="bx"/>
+    <text x="84" y="214" text-anchor="middle" class="lbl">SRCNN · 2015</text>
+    <text x="84" y="229" text-anchor="middle" class="sm">first deep SR CNN</text>
+    <text x="84" y="243" text-anchor="middle" class="sm">3 conv layers</text>
+    <path d="M148 224 H164" class="arr" data-flow/>
+    <rect x="166" y="196" width="124" height="56" rx="7" class="bx"/>
+    <text x="228" y="214" text-anchor="middle" class="lbl">FSRCNN · 2016</text>
+    <text x="228" y="229" text-anchor="middle" class="sm">deconv last layer</text>
+    <text x="228" y="243" text-anchor="middle" class="sm">~40× faster</text>
+    <path d="M292 224 H308" class="arr" data-flow/>
+    <rect x="310" y="196" width="124" height="56" rx="7" class="bx"/>
+    <text x="372" y="214" text-anchor="middle" class="lbl">SRGAN · 2017</text>
+    <text x="372" y="229" text-anchor="middle" class="sm">perceptual + GAN loss</text>
+    <text x="372" y="243" text-anchor="middle" class="sm">photo-real 4×</text>
+    <path d="M436 224 H452" class="arr" data-flow/>
+    <rect x="454" y="196" width="124" height="56" rx="7" class="bx"/>
+    <text x="516" y="214" text-anchor="middle" class="lbl">TTSR · 2020</text>
+    <text x="516" y="229" text-anchor="middle" class="sm">texture transformer</text>
+    <text x="516" y="243" text-anchor="middle" class="sm">reference-based</text>
+    <path d="M580 224 H596" class="arr" data-flow/>
+    <rect x="598" y="196" width="124" height="56" rx="7" class="bx"/>
+    <text x="660" y="214" text-anchor="middle" class="lbl">SwinIR · 2021</text>
+    <text x="660" y="229" text-anchor="middle" class="sm">Swin Transformer</text>
+    <text x="660" y="243" text-anchor="middle" class="sm">restoration</text>
+    <text x="22" y="278" class="sm">surveys: super-resolution [17] · low-light enhancement [15]</text>
+  </g>
+  <g data-step="3">
+    <rect x="6" y="312" width="748" height="140" rx="10" class="bxflat"/>
+    <text x="22" y="332" class="kicker">GENERATION · DIFFUSION MODELS</text>
+    <text x="22" y="348" class="t">Where diffusion meets the transformer</text>
+    <rect x="22" y="364" width="90" height="42" rx="7" class="bx"/>
+    <text x="67" y="390" text-anchor="middle" class="lbl">text</text>
+    <path d="M114 385 H132" class="arr" data-flow/>
+    <rect x="134" y="364" width="110" height="42" rx="7" class="bx"/>
+    <text x="189" y="382" text-anchor="middle" class="lbl">prior</text>
+    <text x="189" y="396" text-anchor="middle" class="sm">text → latent</text>
+    <path d="M246 385 H264" class="arr" data-flow/>
+    <rect x="268" y="364" width="130" height="42" rx="7" class="bxg"/>
+    <text x="333" y="382" text-anchor="middle" class="lbl">CLIP image latent</text>
+    <text x="333" y="396" text-anchor="middle" class="sm">image embedding</text>
+    <path d="M400 385 H418" class="arr" data-flow/>
+    <rect x="420" y="364" width="110" height="42" rx="7" class="bx"/>
+    <text x="475" y="382" text-anchor="middle" class="lbl">decoder</text>
+    <text x="475" y="396" text-anchor="middle" class="sm">latent → pixels</text>
+    <path d="M532 385 H550" class="arr" data-flow/>
+    <rect x="554" y="364" width="130" height="42" rx="7" class="bx"/>
+    <text x="619" y="382" text-anchor="middle" class="lbl">image</text>
+    <text x="619" y="396" text-anchor="middle" class="sm">generated</text>
+    <text x="22" y="424" class="sm">DALL·E 2 [24]: two stages through CLIP latents</text>
+    <text x="22" y="440" class="sm">DiT [22]: Transformer on latent patches · ControlNet [23]: adds conditioning</text>
+  </g>
+  <g data-only="4">
+    <rect x="6" y="464" width="748" height="32" rx="8" class="bxa"/>
+    <text x="380" y="484" text-anchor="middle" class="lbl">Same building blocks as Parts I–V: attention blocks and GEMMs, run many times per sample</text>
+  </g>
+</svg>
+    <figcaption><span class="fignum">Figure 22.</span> Three vision threads in the collection: compact <em>OCR</em> models, the <em>super-resolution</em> line from SRCNN to SwinIR, and <em>diffusion generation</em> — DALL·E 2's two-stage latent pipeline, DiT's transformer backbone, and ControlNet's conditioning.</figcaption>
+  </figure>
+
+  <h3>OCR</h3>
+  <p><strong>PaddleOCR-VL</strong> <span class="cite"><a href="#ref-13">[13]</a></span> is a 0.9B ultra-compact vision-language model aimed at multilingual document parsing.</p>
+  <p><strong>PaddleOCR 3.0</strong> <span class="cite"><a href="#ref-14">[14]</a></span> is the technical report for the open-source OCR and document-parsing toolkit that surrounds the model.</p>
+
+  <h3>Image enhancement and super-resolution</h3>
+  <p>The collection runs the super-resolution arc in order. <strong>SRCNN</strong> <span class="cite"><a href="#ref-21">[21]</a></span> is the original deep CNN for single-image super-resolution. <strong>FSRCNN</strong> <span class="cite"><a href="#ref-20">[20]</a></span> accelerates it with a deconvolutional last layer, reporting roughly 40× faster inference. <strong>SRGAN</strong> <span class="cite"><a href="#ref-19">[19]</a></span> adds a perceptual loss and adversarial training for photo-realistic 4× upscaling. <strong>TTSR</strong> <span class="cite"><a href="#ref-18">[18]</a></span> brings texture transfer through a transformer network, and <strong>SwinIR</strong> <span class="cite"><a href="#ref-16">[16]</a></span> uses a Swin Transformer for image restoration. The <strong>super-resolution survey</strong> <span class="cite"><a href="#ref-17">[17]</a></span> and the <strong>low-light enhancement review</strong> <span class="cite"><a href="#ref-15">[15]</a></span> give the wider deep-learning landscape for these tasks.</p>
+
+  <h3>Image generation</h3>
+  <p><strong>DiT</strong> <span class="cite"><a href="#ref-22">[22]</a></span> replaces the diffusion U-Net backbone with a Transformer that runs on latent patches. <strong>ControlNet</strong> <span class="cite"><a href="#ref-23">[23]</a></span> adds spatial conditioning to a frozen text-to-image diffusion model. <strong>DALL·E 2</strong> <span class="cite"><a href="#ref-24">[24]</a></span> generates images in two stages through CLIP image latents: a prior maps text to the embedding, a decoder maps it to pixels.</p>
+
+  <table class="tbl">
+    <thead><tr><th>Paper</th><th>Thread</th><th>Idea in one line</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#ref-13">PaddleOCR-VL [13]</a></td><td>OCR</td><td>Compact 0.9B VLM for document parsing</td></tr>
+      <tr><td><a href="#ref-14">PaddleOCR 3.0 [14]</a></td><td>OCR</td><td>Open-source OCR &amp; document-parsing toolkit report</td></tr>
+      <tr><td><a href="#ref-15">Low-light review [15]</a></td><td>Enhancement</td><td>Deep-learning methods for low-light image enhancement</td></tr>
+      <tr><td><a href="#ref-16">SwinIR [16]</a></td><td>Enhancement</td><td>Image restoration with Swin Transformer</td></tr>
+      <tr><td><a href="#ref-17">Super-resolution survey [17]</a></td><td>Enhancement</td><td>Deep learning for image super-resolution</td></tr>
+      <tr><td><a href="#ref-18">TTSR [18]</a></td><td>Enhancement</td><td>Texture Transformer network for super-resolution</td></tr>
+      <tr><td><a href="#ref-19">SRGAN [19]</a></td><td>Enhancement</td><td>GAN for photo-realistic 4× upscaling with perceptual loss</td></tr>
+      <tr><td><a href="#ref-20">FSRCNN [20]</a></td><td>Enhancement</td><td>Accelerating SRCNN with a deconvolutional last layer (~40× faster)</td></tr>
+      <tr><td><a href="#ref-21">SRCNN [21]</a></td><td>Enhancement</td><td>The original deep CNN for single-image super-resolution</td></tr>
+      <tr><td><a href="#ref-22">DiT [22]</a></td><td>Generation</td><td>Diffusion model with Transformer backbone on latent patches</td></tr>
+      <tr><td><a href="#ref-23">ControlNet [23]</a></td><td>Generation</td><td>Conditional control of text-to-image diffusion models</td></tr>
+      <tr><td><a href="#ref-24">DALL·E 2 / CLIP latents [24]</a></td><td>Generation</td><td>Two-stage text-to-image via CLIP image embeddings</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ SECTION 24 ============ -->
+<section class="step" id="s24">
+  <span class="sec-num"><span class="sr-only">Section </span>24</span>
+  <h2 class="step-title">Prompting and optimization</h2>
+  <div class="levers"><span class="lbl">Category</span><span class="chip">Optimization › Prompt Engineering</span><span class="chip">Optimization › Flash Attention</span></div>
+  <p class="lede">Everything in Parts II–IV changes weights, kernels or schedules. The methods in this category need none of that: they change what goes into the prompt and how a sample is drawn from the distribution.</p>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 760 396" role="img" aria-label="Verbalized sampling mitigates mode collapse by asking the model to verbalize a distribution and sample across modes; prompt and sampling is a different lever from model and decoding optimizations.">
+  <g data-step="1">
+    <rect x="6" y="12" width="748" height="164" rx="10" class="bxflat"/>
+    <text x="22" y="32" class="kicker">PROMPTING · VERBALIZED SAMPLING [25]</text>
+    <text x="22" y="48" class="t">Changing what is asked, not the weights</text>
+    <text x="140" y="72" text-anchor="middle" class="lbl">plain prompt: mode collapse</text>
+    <path d="M30 142 H250" class="axis"/>
+    <path d="M40 142 C 84 142 104 132 114 92 C 120 68 160 68 166 92 C 176 132 196 142 240 142 Z" class="fws sw" stroke-width="1.6"/>
+    <text x="140" y="162" text-anchor="middle" class="sm">samples cluster on the top mode</text>
+  </g>
+  <g data-step="2">
+    <text x="450" y="72" text-anchor="middle" class="lbl">verbalized distribution: sample across modes</text>
+    <path d="M280 142 H620" class="axis"/>
+    <path d="M290 142 C 310 142 312 122 330 122 C 348 122 350 142 366 142 C 384 142 390 102 412 102 C 434 102 440 142 456 142 C 472 142 478 74 500 74 C 522 74 528 142 544 142 C 562 142 566 118 584 118 C 602 118 604 142 618 142 Z" class="fas sa" stroke-width="1.6"/>
+    <text x="450" y="162" text-anchor="middle" class="sm">model verbalizes a distribution, sampler picks</text>
+    <text x="636" y="92" class="lbl">diverse</text>
+    <text x="636" y="108" class="sm">outputs</text>
+    <text x="636" y="124" class="sm">no retraining</text>
+    <text x="636" y="138" class="sm">same weights</text>
+  </g>
+  <g data-step="3">
+    <rect x="6" y="188" width="748" height="152" rx="10" class="bxflat"/>
+    <text x="22" y="208" class="kicker">OPTIMIZATION · TWO LEVERS</text>
+    <text x="22" y="224" class="t">Where each method acts</text>
+    <rect x="22" y="240" width="336" height="84" rx="8" class="bx"/>
+    <text x="38" y="262" class="t">Model and decoding</text>
+    <text x="38" y="280" class="sm">fewer forward passes, fewer bytes moved</text>
+    <text x="38" y="296" class="sm">FlashAttention §5 · speculative decoding §8</text>
+    <text x="38" y="312" class="sm">same output distribution; the cost per step drops</text>
+    <rect x="402" y="240" width="336" height="84" rx="8" class="bxa"/>
+    <text x="418" y="262" class="t">Prompt and sampling</text>
+    <text x="418" y="280" class="sm">same weights, a different distribution</text>
+    <text x="418" y="296" class="sm">Verbalized Sampling [25] · prompt engineering</text>
+    <text x="418" y="312" class="sm">changes what you sample from, not the cost per step</text>
+  </g>
+  <g data-only="4">
+    <rect x="6" y="352" width="748" height="34" rx="8" class="bxa"/>
+    <text x="380" y="373" text-anchor="middle" class="lbl">Two independent dials: how many forward passes decoding takes, and what distribution you sample from</text>
+  </g>
+</svg>
+    <figcaption><span class="fignum">Figure 23.</span> Verbalized Sampling <span class="cite"><a href="#ref-25">[25]</a></span> changes what you sample from — a sampler-side lever like speculative decoding, but it alters the distribution rather than the cost per step. FlashAttention sits on the other side, in <a href="#s5">§5</a>.</figcaption>
+  </figure>
+
+  <h3>Prompt engineering: Verbalized Sampling</h3>
+  <p>Asks the model to verbalize a distribution over candidate responses and sample from it, mitigating mode collapse and unlocking more diverse outputs without retraining. It sits next to speculative decoding (<a href="#s8">§8</a>) as a lever on the sampler rather than on the model: decoding decides how to spend forward passes, verbalized sampling changes what distribution you sample from. <span class="cite"><a href="#ref-25">[25]</a></span></p>
+
+  <h3>Flash attention</h3>
+  <p>FlashAttention and FlashAttention-3 belong to the optimization category in the README but are treated as part of the core serving story in <a href="#s5">§5</a>: tiling attention on chip so the N×N matrix is never materialised in HBM. <span class="cite"><a href="#ref-26">[26]</a> <a href="#ref-27">[27]</a></span></p>
+
+  <table class="tbl">
+    <thead><tr><th>Paper</th><th>Subcategory</th><th>Idea in one line</th><th>Where it fits</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#ref-25">Verbalized Sampling [25]</a></td><td>Prompt engineering</td><td>Ask the model to verbalize a distribution and sample from it, reducing mode collapse</td><td>Sampling lever; complements <a href="#s8">§8</a></td></tr>
+      <tr><td><a href="#ref-26">FlashAttention [26]</a></td><td>Flash attention</td><td>IO-aware exact attention without materialising N×N</td><td>Full treatment in <a href="#s5">§5</a></td></tr>
+      <tr><td><a href="#ref-27">FlashAttention-3 [27]</a></td><td>Flash attention</td><td>Asynchrony and low precision for Hopper GPUs</td><td>Full treatment in <a href="#s5">§5</a></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ SECTION 25 ============ -->
+<section class="step" id="s25">
+  <span class="sec-num"><span class="sr-only">Section </span>25</span>
+  <h2 class="step-title">Engineering and inference engines</h2>
+  <div class="levers"><span class="lbl">Category</span><span class="chip">Inference Engines</span><span class="chip">AI&amp;ML Engineering</span></div>
+  <p class="lede">Above the kernels is the engineering layer: choosing and benchmarking an inference engine, and turning model metrics into product decisions. Two papers sit there.</p>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 760 448" role="img" aria-label="The inference-engine survey maps serving techniques to engine features; Looper closes the loop from model metrics through evaluation and product decisions back to serving data.">
+  <g data-step="1">
+    <rect x="6" y="12" width="748" height="196" rx="10" class="bxflat"/>
+    <text x="22" y="32" class="kicker">INFERENCE ENGINES · SURVEY [52]</text>
+    <text x="22" y="48" class="t">The survey's taxonomy is Parts I–V turned into engine features</text>
+    <rect x="22" y="62" width="716" height="88" rx="8" class="bx"/>
+    <rect x="38" y="76" width="210" height="28" rx="6" class="bxa"/>
+    <text x="143" y="95" text-anchor="middle" class="sm">paged KV cache §10</text>
+    <rect x="264" y="76" width="210" height="28" rx="6" class="bxa"/>
+    <text x="369" y="95" text-anchor="middle" class="sm">continuous batching §9</text>
+    <rect x="490" y="76" width="232" height="28" rx="6" class="bxa"/>
+    <text x="606" y="95" text-anchor="middle" class="sm">chunked prefill §11</text>
+    <rect x="38" y="112" width="210" height="28" rx="6" class="bxa"/>
+    <text x="143" y="131" text-anchor="middle" class="sm">quantized weights §7</text>
+    <rect x="264" y="112" width="210" height="28" rx="6" class="bxa"/>
+    <text x="369" y="131" text-anchor="middle" class="sm">speculative decoding §8</text>
+    <rect x="490" y="112" width="232" height="28" rx="6" class="bxa"/>
+    <text x="606" y="131" text-anchor="middle" class="sm">disaggregated prefill / decode §13</text>
+  </g>
+  <g data-step="2">
+    <text x="22" y="176" class="lbl">Read the engine feature list as a checklist over Parts I–V</text>
+    <text x="22" y="196" class="sm">§18 assembles the same pieces into one reference stack</text>
+  </g>
+  <g data-step="3">
+    <rect x="6" y="220" width="748" height="168" rx="10" class="bxflat"/>
+    <text x="22" y="240" class="kicker">AI&amp;ML ENGINEERING · LOOPER [53]</text>
+    <text x="22" y="256" class="t">The layer above the model: product decisions</text>
+    <rect x="22" y="286" width="140" height="58" rx="7" class="bx"/>
+    <text x="92" y="308" text-anchor="middle" class="lbl">model + metrics</text>
+    <text x="92" y="324" text-anchor="middle" class="sm">quality · latency</text>
+    <path d="M164 315 H190" class="arr" data-flow/>
+    <rect x="192" y="286" width="140" height="58" rx="7" class="bx"/>
+    <text x="262" y="308" text-anchor="middle" class="lbl">evaluation</text>
+    <text x="262" y="324" text-anchor="middle" class="sm">offline + online</text>
+    <path d="M334 315 H360" class="arr" data-flow/>
+    <rect x="362" y="286" width="140" height="58" rx="7" class="bxa"/>
+    <text x="432" y="308" text-anchor="middle" class="lbl">product decision</text>
+    <text x="432" y="324" text-anchor="middle" class="sm">ship · price · target</text>
+    <path d="M504 315 H530" class="arr" data-flow/>
+    <rect x="532" y="286" width="140" height="58" rx="7" class="bx"/>
+    <text x="602" y="308" text-anchor="middle" class="lbl">deployment</text>
+    <text x="602" y="324" text-anchor="middle" class="sm">serve · measure</text>
+  </g>
+  <g data-step="4">
+    <path d="M602 344 V362 H92 V346" class="arrg" data-flow/>
+    <text x="347" y="378" text-anchor="middle" class="sm">feedback closes the loop: serving data returns to evaluation</text>
+  </g>
+  <g data-only="5">
+    <rect x="6" y="400" width="748" height="34" rx="8" class="bxa"/>
+    <text x="380" y="421" text-anchor="middle" class="lbl">Metrics become product decisions; engines are chosen against them</text>
+  </g>
+</svg>
+    <figcaption><span class="fignum">Figure 24.</span> The engineering layer: the <em>inference-engine survey</em> <span class="cite"><a href="#ref-52">[52]</a></span> reads as a checklist of Parts I–V, while <em>Looper</em> <span class="cite"><a href="#ref-53">[53]</a></span> closes the loop from model metrics to product decisions and back.</figcaption>
+  </figure>
+
+  <h3>The engine landscape</h3>
+  <p>The <strong>inference-engines survey</strong> <span class="cite"><a href="#ref-52">[52]</a></span> surveys LLM serving engines and their optimization techniques. Read it as a map of Parts I–V: paged memory, batching, quantization and speculative decoding each appear as an engine feature. The systems it surveys are the ones assembled in <a href="#s18">§18</a>.</p>
+
+  <h3>From models to decisions</h3>
+  <p><strong>Looper</strong> <span class="cite"><a href="#ref-53">[53]</a></span> is an end-to-end ML platform for product decisions — the layer above models where evaluation, deployment and feedback loops live. It is where the latency and throughput numbers of this book get traded against product outcomes.</p>
+
+  <table class="tbl">
+    <thead><tr><th>Paper</th><th>Idea in one line</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#ref-52">Inference-engine survey [52]</a></td><td>Survey of LLM serving engines and their optimization techniques</td></tr>
+      <tr><td><a href="#ref-53">Looper [53]</a></td><td>End-to-end ML platform for product decisions: the engineering layer above models</td></tr>
+    </tbody>
+  </table>
+</section>
+<!-- ============ SECTION 26 ============ -->
+<section class="step" id="s26">
+  <span class="sec-num"><span class="sr-only">Section </span>26</span>
   <h2 class="step-title">References</h2>
   <p class="lede">All 53 papers in the collection. Numbers are identical to the citation markers used above and follow the order of the collection’s README. Links go to arXiv or the publisher.</p>
   <ol class="refs">
@@ -2293,18 +2804,18 @@ speculative expected accepts     = (1 − α^(γ+1)) / (1 − α)   for acceptan
 </section>
 
 <footer>
-  <p><strong>How LLMs Actually Get Fast</strong>: a study companion compiled from the 53 papers in <a href="https://github.com/d1pankarmedhi/ai-papers">d1pankarmedhi/ai-papers</a>. 18 SVG figures, 3 silent video explainers, 21 sections, no external dependencies, works offline.</p>
+  <p><strong>How LLMs Actually Get Fast</strong>: a study companion compiled from the 53 papers in <a href="https://github.com/d1pankarmedhi/ai-papers">d1pankarmedhi/ai-papers</a>. 24 SVG diagrams, 3 silent video explainers, 26 sections, no external dependencies, works offline.</p>
   <p>Every number is either arithmetic on the running example (Llama-3-8B on one H100) or a headline result reported in the cited paper on that paper’s own setup, not a controlled comparison between methods. If a figure is wrong, fix it in <code>docs/index.html</code>; the README stays the source of truth for the paper list.</p>
-  <p><a href="#s1">Back to the top</a> · <a href="#s19">Cheat sheet</a> · <a href="#s21">References</a></p>
+  <p><a href="#s1">Back to the top</a> · <a href="#s19">Cheat sheet</a> · <a href="#s26">References</a></p>
 </footer>
 
 </main>
 </div>
 
 <button id="totop" type="button" aria-label="Back to top" title="Back to top"><span aria-hidden="true">↑</span></button>
-<script src="assets/gsap.min.js?v=3"></script>
-<script src="assets/guides.js?v=3"></script>
-<script src="assets/app.js?v=3"></script>
+<script src="assets/gsap.min.js?v=4"></script>
+<script src="assets/guides.js?v=4"></script>
+<script src="assets/app.js?v=4"></script>
 </body>
 </html>
 
